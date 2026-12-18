@@ -7,59 +7,439 @@
 <title>Bingo Blåhallen</title>
 <style>
 :root{--bg:#07152e;--panel:#10264b;--blue:#1768e8;--muted:#9db2d2;--gold:#f5c65b}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#06132b,#102d5b);color:white;font-family:Arial,sans-serif;min-height:100vh}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#06132b,#102d5b);color:white;font-family:Arial,sans-serif;min-height:100vh}
 header{padding:18px 5%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff20}
-.logo{display:flex;align-items:center;gap:12px}.logo-icon{width:45px;height:45px;border-radius:14px;background:linear-gradient(135deg,#267aff,#0742a8);display:grid;place-items:center;font-size:25px}.logo h1{font-size:21px;margin:0}.logo small,.muted{color:var(--muted)}
-main{max-width:980px;margin:28px auto;padding:0 16px}.panel{background:#10264bef;border:1px solid #ffffff18;border-radius:20px;padding:22px;box-shadow:0 15px 45px #0005}
-h2{margin-top:0}button{cursor:pointer;border:0;border-radius:10px;padding:12px 15px;font-weight:bold;font-size:14px}button:disabled{opacity:.6;cursor:not-allowed}
-.primary{background:linear-gradient(135deg,#3183ff,#0751c9);color:white}.secondary{background:#24436f;color:white}.danger{background:#71313b;color:white}.tab{background:#1b3762;color:#c7d9f5;flex:1}.tab.active{background:var(--blue);color:white}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{width:45px;height:45px;border-radius:14px;background:linear-gradient(135deg,#267aff,#0742a8);display:grid;place-items:center;font-size:25px}
+.logo h1{font-size:21px;margin:0}
+.logo small,.muted{color:var(--muted)}
+main{max-width:980px;margin:28px auto;padding:0 16px}
+.panel{background:#10264bef;border:1px solid #ffffff18;border-radius:20px;padding:22px;box-shadow:0 15px 45px #0005}
+h2{margin-top:0}
+button{cursor:pointer;border:0;border-radius:10px;padding:12px 15px;font-weight:bold;font-size:14px}
+button:disabled{opacity:.6;cursor:not-allowed}
+.primary{background:linear-gradient(135deg,#3183ff,#0751c9);color:white}
+.secondary{background:#24436f;color:white}
+.danger{background:#71313b;color:white}
+.tab{background:#1b3762;color:#c7d9f5;flex:1}
+.tab.active{background:var(--blue);color:white}
 input{width:100%;padding:13px;margin:7px 0 14px;border-radius:10px;border:1px solid #45648e;background:#071a38;color:white;font-size:16px}
-label{font-size:14px;color:#c8d9f2}.tabs{display:flex;gap:9px;margin:20px 0}.view{display:none}.view.active{display:block}
-.notice,.message,.stat,.player{border-radius:12px;padding:13px;margin-top:13px;line-height:1.45}.notice{background:#3a301b;border:1px solid #80672d;color:#ffe5a2}.message{display:none}.message.error{display:block;background:#51252b;color:#ffd7d7}.message.success{display:block;background:#174532;color:#d4ffe8}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.stat{background:#19365f}.player{background:#19365f;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.player small{display:block;color:var(--muted);margin-top:5px}.actions{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end}.actions button{padding:9px 11px}.pill{font-size:12px;padding:4px 8px;border-radius:20px;background:#27583f}.pill.off{background:#71313b}.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:15px 0}.toolbar input{max-width:300px;margin:0}.hidden{display:none!important}footer{text-align:center;color:var(--muted);padding:25px;font-size:13px}
-@media(max-width:650px){.grid{grid-template-columns:1fr}.player{grid-template-columns:1fr}.actions{justify-content:flex-start}.panel{padding:16px}header{padding:14px}}
+label{font-size:14px;color:#c8d9f2}
+.tabs{display:flex;gap:9px;margin:20px 0}
+.view{display:none}
+.view.active{display:block}
+.notice,.message,.stat,.player{border-radius:12px;padding:13px;margin-top:13px;line-height:1.45}
+.notice{background:#3a301b;border:1px solid #80672d;color:#ffe5a2}
+.message{display:none}
+.message.error{display:block;background:#51252b;color:#ffd7d7}
+.message.success{display:block;background:#174532;color:#d4ffe8}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.stat{background:#19365f}
+.player{background:#19365f;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.player small{display:block;color:var(--muted);margin-top:5px}
+.actions{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end}
+.balance-tools{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.balance-tools input,.balance-tools select{margin:0;width:100%;padding:10px;border-radius:9px;background:#071a38;color:white;border:1px solid #45648e}
+.balance-tools button{grid-column:1/-1}
+.balance-tools .reason{grid-column:1/-1}
+.actions button{padding:9px 11px}
+.pill{font-size:12px;padding:4px 8px;border-radius:20px;background:#27583f}
+.pill.off{background:#71313b}
+.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:15px 0}
+.toolbar input{max-width:300px;margin:0}
+.hidden{display:none!important}
+footer{text-align:center;color:var(--muted);padding:25px;font-size:13px}
+@media(max-width:650px){
+.grid{grid-template-columns:1fr}
+.player{grid-template-columns:1fr}
+.actions{justify-content:flex-start}
+.panel{padding:16px}
+header{padding:14px}
+}
 </style>
 </head>
 <body>
-<header><div class="logo"><div class="logo-icon">🎱</div><div><h1>Bingo Blåhallen</h1><small>Välkommen till vår bingohall</small></div></div><span>💙</span></header>
-<main><section class="panel">
+<header>
+<div class="logo">
+<div class="logo-icon">🎱</div>
+<div>
+<h1>Bingo Blåhallen</h1>
+<small>Välkommen till vår bingohall</small>
+</div>
+</div>
+<span>💙</span>
+</header>
+
+<main>
+<section class="panel">
+
 <div id="login">
-<h2>Välkommen!</h2><p class="muted">Logga in för att komma till bingohallen.</p>
-<div class="tabs"><button class="tab active" id="playerTab" type="button">Spelare</button><button class="tab" id="ownerTab" type="button">Ägare</button></div>
-<div id="playerLogin" class="view active"><h2>Spelarinloggning</h2><label for="playerPin">Din fyrsiffriga PIN-kod</label><input id="playerPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••"><button class="primary" disabled>Spelarinloggning kopplas in i nästa steg</button><div class="notice">Spelarinloggningen är ännu inte aktiverad.</div></div>
-<div id="ownerLogin" class="view"><h2>Ägarinloggning</h2><form id="ownerForm"><label for="ownerPin">Din fyrsiffriga ägar-PIN</label><input id="ownerPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" placeholder="••••" required><button class="primary" id="ownerButton" type="submit">Logga in som ägare</button></form><div id="loginMessage" class="message"></div></div>
+<h2>Välkommen!</h2>
+<p class="muted">Logga in för att komma till bingohallen.</p>
+
+<div class="tabs">
+<button class="tab active" id="playerTab" type="button">Spelare</button>
+<button class="tab" id="ownerTab" type="button">Ägare</button>
 </div>
+
+<div id="playerLogin" class="view active">
+<h2>Spelarinloggning</h2>
+<label for="playerPin">Din fyrsiffriga PIN-kod</label>
+<input id="playerPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+<button class="primary" disabled>Spelarinloggning kopplas in i nästa steg</button>
+<div class="notice">Spelarinloggningen är ännu inte aktiverad.</div>
+</div>
+
+<div id="ownerLogin" class="view">
+<h2>Ägarinloggning</h2>
+<form id="ownerForm">
+<label for="ownerPin">Din fyrsiffriga ägar-PIN</label>
+<input id="ownerPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" placeholder="••••" required>
+<button class="primary" id="ownerButton" type="submit">Logga in som ägare</button>
+</form>
+<div id="loginMessage" class="message"></div>
+</div>
+</div>
+
 <div id="ownerPanel" class="view">
-<div class="toolbar"><div><h2>Ägarpanel</h2><span class="muted">Hantera spelare i Bingo Blåhallen</span></div><button class="secondary" id="logoutButton">Logga ut</button></div>
-<div class="grid">
-<div class="stat"><h3>Skapa spelare</h3><label for="newPlayerName">Spelarens namn</label><input id="newPlayerName" maxlength="60" placeholder="Skriv spelarens namn"><button class="primary" id="createPlayerButton">Skapa spelare + PIN</button><div id="createMessage" class="message"></div><div id="newPinResult" class="notice hidden"></div></div>
-<div class="stat"><h3>Spelaröversikt</h3><div id="playerCount">Laddar spelare...</div><p class="muted">Här kan du visa eller återställa PIN och aktivera/inaktivera spelare.</p><button class="secondary" id="refreshButton">Uppdatera lista</button></div>
+<div class="toolbar">
+<div>
+<h2>Ägarpanel</h2>
+<span class="muted">Hantera spelare i Bingo Blåhallen</span>
 </div>
-<div class="toolbar"><h3>Alla spelare</h3><input id="playerSearch" placeholder="Sök spelare..."></div>
-<div id="playersList"><p class="muted">Hämtar spelare...</p></div>
+<button class="secondary" id="logoutButton">Logga ut</button>
+</div>
+
+<div class="grid">
+<div class="stat">
+<h3>Skapa spelare</h3>
+<label for="newPlayerName">Spelarens namn</label>
+<input id="newPlayerName" maxlength="60" placeholder="Skriv spelarens namn">
+<button class="primary" id="createPlayerButton">Skapa spelare + PIN</button>
+<div id="createMessage" class="message"></div>
+<div id="newPinResult" class="notice hidden"></div>
+</div>
+
+<div class="stat">
+<h3>Spelaröversikt</h3>
+<div id="playerCount">Laddar spelare...</div>
+<p class="muted">Här kan du visa eller återställa PIN och aktivera/inaktivera spelare.</p>
+<button class="secondary" id="refreshButton">Uppdatera lista</button>
+</div>
+</div>
+
+<div class="toolbar">
+<h3>Alla spelare</h3>
+<input id="playerSearch" placeholder="Sök spelare...">
+</div>
+
+<div id="playersList">
+<p class="muted">Hämtar spelare...</p>
+</div>
+
 <div id="ownerMessage" class="message"></div>
 </div>
-</section></main>
-<footer>Bingo Blåhallen · Virtuella saldon utan kontantvärde</footer>
+
+</section>
+</main>
+
+<footer>
+Bingo Blåhallen · Virtuella saldon utan kontantvärde
+</footer>
+
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
-const supabase=createClient("https://sjmntdlspdyoixskobda.supabase.co","sb_publishable_zSl8ZTvfe_sd_fuKLEyc_g_WPLTycgV");
+
+const supabase=createClient(
+"https://sjmntdlspdyoixskobda.supabase.co",
+"sb_publishable_zSl8ZTvfe_sd_fuKLEyc_g_WPLTycgV"
+);
+
 const $=id=>document.getElementById(id);
+
 let ownerSessionToken="";
 let players=[];
-function message(el,text,type="success"){el.textContent=text;el.className="message "+type}
-function showLogin(type){$("login").style.display="block";$("ownerPanel").classList.remove("active");$("playerLogin").classList.toggle("active",type==="player");$("ownerLogin").classList.toggle("active",type==="owner");$("playerTab").classList.toggle("active",type==="player");$("ownerTab").classList.toggle("active",type==="owner");$("loginMessage").className="message"}
-async function api(action,extra={}){const {data,error}=await supabase.functions.invoke("bingo-api",{body:{action,...extra},headers:ownerSessionToken?{Authorization:"Bearer "+ownerSessionToken}:{}});if(error)throw new Error(data?.error||error.message||"Serverfel");if(!data?.success)throw new Error(data?.error||"Åtgärden misslyckades");return data}
-$("playerTab").onclick=()=>showLogin("player");$("ownerTab").onclick=()=>showLogin("owner");
-$("ownerForm").addEventListener("submit",async e=>{e.preventDefault();const pin=$("ownerPin").value.trim();if(!/^\d{4}$/.test(pin)){message($("loginMessage"),"Ange exakt fyra siffror.","error");return} $("ownerButton").disabled=true;$("ownerButton").textContent="Kontrollerar...";try{const data=await api("owner_pin_login",{pin});if(!data.owner||!data.session_token)throw new Error("Ogiltigt svar från servern.");ownerSessionToken=data.session_token;$("ownerPin").value="";$("login").style.display="none";$("ownerPanel").classList.add("active");await loadPlayers()}catch(err){message($("loginMessage"),err.message,"error")}finally{$("ownerButton").disabled=false;$("ownerButton").textContent="Logga in som ägare"}});
-async function loadPlayers(){ $("playersList").innerHTML='<p class="muted">Hämtar spelare...</p>';try{const data=await api("list_players");players=data.players||[];$("playerCount").textContent=`${players.length} spelare registrerade` ;renderPlayers()}catch(err){$("playersList").textContent=err.message}}
-function renderPlayers(){const q=$("playerSearch").value.trim().toLowerCase();const list=players.filter(p=>p.display_name.toLowerCase().includes(q));if(!list.length){$("playersList").innerHTML='<p class="muted">Inga spelare hittades.</p>';return}
-$("playersList").innerHTML=list.map(p=>`<div class="player"><div><strong>${escapeHtml(p.display_name)}</strong> <span class="pill ${p.active?"":"off"}">${p.active?"Aktiv":"Inaktiv"}</span><small>Saldo: ${Number(p.balance||0).toFixed(0)} poäng · Skapad: ${new Date(p.created_at).toLocaleDateString("sv-SE")}</small></div><div class="actions"><button class="secondary" data-action="reveal" data-id="${p.id}">Visa PIN</button><button class="secondary" data-action="reset" data-id="${p.id}">Ny PIN</button><button class="${p.active?"danger":"primary"}" data-action="status" data-active="${!p.active}" data-id="${p.id}">${p.active?"Inaktivera":"Aktivera"}</button></div></div>`).join("");
+
+function message(el,text,type="success"){
+el.textContent=text;
+el.className="message "+type;
 }
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-$("playersList").addEventListener("click",async e=>{const b=e.target.closest("button[data-action]");if(!b)return;const id=b.dataset.id,action=b.dataset.action;b.disabled=true;try{if(action==="reveal"){const d=await api("reveal_player_pin",{player_id:id});message($("ownerMessage"),"Spelarens PIN: "+d.pin,"success")}else if(action==="reset"){if(!confirm("Skapa en ny PIN till den här spelaren?"))return;const d=await api("reset_player_pin",{player_id:id});message($("ownerMessage"),"Ny PIN: "+d.pin+" — spara den och ge den till spelaren.","success")}else{await api("set_player_status",{player_id:id,active:b.dataset.active==="true"});message($("ownerMessage"),"Spelarens status har uppdaterats.");await loadPlayers()}}catch(err){message($("ownerMessage"),err.message,"error")}finally{b.disabled=false}});
-$("createPlayerButton").onclick=async()=>{const name=$("newPlayerName").value.trim();if(!name){message($("createMessage"),"Skriv spelarens namn först.","error");return}const b=$("createPlayerButton");b.disabled=true;try{const d=await api("create_player",{display_name:name});$("newPlayerName").value="";$("newPinResult").textContent=`Spelare skapad: ${d.player.display_name}. PIN-kod: ${d.pin}. Skriv ner PIN-koden och ge den till spelaren.`;$("newPinResult").classList.remove("hidden");$("createMessage").className="message";await loadPlayers()}catch(err){message($("createMessage"),err.message,"error")}finally{b.disabled=false}};
-$("refreshButton").onclick=loadPlayers;$("playerSearch").addEventListener("input",renderPlayers);
-$("logoutButton").onclick=()=>{ownerSessionToken="";players=[];$("ownerPanel").classList.remove("active");showLogin("player")};
+
+function showLogin(type){
+$("login").style.display="block";
+$("ownerPanel").classList.remove("active");
+$("playerLogin").classList.toggle("active",type==="player");
+$("ownerLogin").classList.toggle("active",type==="owner");
+$("playerTab").classList.toggle("active",type==="player");
+$("ownerTab").classList.toggle("active",type==="owner");
+$("loginMessage").className="message";
+}
+
+async function api(action,extra={}){
+const {data,error}=await supabase.functions.invoke(
+"bingo-api",
+{
+body:{action,...extra},
+headers:ownerSessionToken
+?{Authorization:"Bearer "+ownerSessionToken}
+:{}
+}
+);
+
+if(error){
+throw new Error(data?.error||error.message||"Serverfel");
+}
+
+if(!data?.success){
+throw new Error(data?.error||"Åtgärden misslyckades");
+}
+
+return data;
+}
+
+$("playerTab").onclick=()=>showLogin("player");
+$("ownerTab").onclick=()=>showLogin("owner");
+
+$("ownerForm").addEventListener("submit",async e=>{
+e.preventDefault();
+
+const pin=$("ownerPin").value.trim();
+
+if(!/^\d{4}$/.test(pin)){
+message($("loginMessage"),"Ange exakt fyra siffror.","error");
+return;
+}
+
+$("ownerButton").disabled=true;
+$("ownerButton").textContent="Kontrollerar...";
+
+try{
+const data=await api("owner_pin_login",{pin});
+
+if(!data.owner||!data.session_token){
+throw new Error("Ogiltigt svar från servern.");
+}
+
+ownerSessionToken=data.session_token;
+$("ownerPin").value="";
+$("login").style.display="none";
+$("ownerPanel").classList.add("active");
+
+await loadPlayers();
+
+}catch(err){
+message($("loginMessage"),err.message,"error");
+}finally{
+$("ownerButton").disabled=false;
+$("ownerButton").textContent="Logga in som ägare";
+}
+});
+
+async function loadPlayers(){
+$("playersList").innerHTML='<p class="muted">Hämtar spelare...</p>';
+
+try{
+const data=await api("list_players");
+players=data.players||[];
+$("playerCount").textContent=`${players.length} spelare registrerade`;
+renderPlayers();
+}catch(err){
+$("playersList").textContent=err.message;
+}
+}
+
+function renderPlayers(){
+const q=$("playerSearch").value.trim().toLowerCase();
+
+const list=players.filter(p=>
+p.display_name.toLowerCase().includes(q)
+);
+
+if(!list.length){
+$("playersList").innerHTML='<p class="muted">Inga spelare hittades.</p>';
+return;
+}
+
+$("playersList").innerHTML=list.map(p=>`
+<div class="player">
+<div>
+<strong>${escapeHtml(p.display_name)}</strong>
+<span class="pill ${p.active?"":"off"}">
+${p.active?"Aktiv":"Inaktiv"}
+</span>
+<small>
+Saldo: ${Number(p.balance||0).toFixed(0)} poäng ·
+Skapad: ${new Date(p.created_at).toLocaleDateString("sv-SE")}
+</small>
+</div>
+
+<div class="actions">
+<button class="secondary" data-action="reveal" data-id="${p.id}">Visa PIN</button>
+<button class="secondary" data-action="reset" data-id="${p.id}">Ny PIN</button>
+<button class="${p.active?"danger":"primary"}"
+data-action="status"
+data-active="${!p.active}"
+data-id="${p.id}">
+${p.active?"Inaktivera":"Aktivera"}
+</button>
+</div>
+
+<div class="balance-tools">
+<select data-mode="${p.id}">
+<option value="add">Lägg till poäng</option>
+<option value="subtract">Dra av poäng</option>
+<option value="set">Sätt nytt saldo</option>
+</select>
+
+<input data-amount="${p.id}"
+type="number" min="1" max="1000000"
+step="1" placeholder="Antal poäng">
+
+<input class="reason"
+data-reason="${p.id}"
+maxlength="200"
+placeholder="Anledning, t.ex. bonus eller korrigering">
+
+<button class="primary"
+data-action="balance"
+data-id="${p.id}">
+Spara saldoändring
+</button>
+</div>
+</div>
+`).join("");
+}
+
+function escapeHtml(s){
+return String(s).replace(/[&<>"']/g,c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c]));
+}
+
+$("playersList").addEventListener("click",async e=>{
+const b=e.target.closest("button[data-action]");
+if(!b)return;
+
+const id=b.dataset.id;
+const action=b.dataset.action;
+
+b.disabled=true;
+
+try{
+
+if(action==="balance"){
+
+const amount=Number(
+document.querySelector(`[data-amount="${id}"]`).value
+);
+
+const mode=document.querySelector(`[data-mode="${id}"]`).value;
+
+const reason=document.querySelector(`[data-reason="${id}"]`).value.trim();
+
+if(!Number.isFinite(amount)||amount<=0||!reason){
+throw new Error("Ange ett giltigt antal poäng och en anledning.");
+}
+
+const d=await api("adjust_player_balance",{
+player_id:id,
+amount,
+mode,
+reason
+});
+
+const r=d.result||{};
+
+message(
+$("ownerMessage"),
+`Saldo uppdaterat: ${Number(r.balance_before).toFixed(0)} → ${Number(r.balance_after).toFixed(0)} poäng. Ändring: ${Number(r.change).toFixed(0)}.`,
+"success"
+);
+
+await loadPlayers();
+
+}else if(action==="reveal"){
+
+const d=await api("reveal_player_pin",{player_id:id});
+
+message($("ownerMessage"),"Spelarens PIN: "+d.pin,"success");
+
+}else if(action==="reset"){
+
+if(!confirm("Skapa en ny PIN till den här spelaren?"))return;
+
+const d=await api("reset_player_pin",{player_id:id});
+
+message(
+$("ownerMessage"),
+"Ny PIN: "+d.pin+" — spara den och ge den till spelaren.",
+"success"
+);
+
+}else{
+
+await api("set_player_status",{
+player_id:id,
+active:b.dataset.active==="true"
+});
+
+message($("ownerMessage"),"Spelarens status har uppdaterats.");
+
+await loadPlayers();
+}
+
+}catch(err){
+message($("ownerMessage"),err.message,"error");
+}finally{
+b.disabled=false;
+}
+});
+
+$("createPlayerButton").onclick=async()=>{
+const name=$("newPlayerName").value.trim();
+
+if(!name){
+message($("createMessage"),"Skriv spelarens namn först.","error");
+return;
+}
+
+const b=$("createPlayerButton");
+b.disabled=true;
+
+try{
+const d=await api("create_player",{display_name:name});
+
+$("newPlayerName").value="";
+
+$("newPinResult").textContent=
+`Spelare skapad: ${d.player.display_name}. PIN-kod: ${d.pin}. Skriv ner PIN-koden och ge den till spelaren.`;
+
+$("newPinResult").classList.remove("hidden");
+$("createMessage").className="message";
+
+await loadPlayers();
+
+}catch(err){
+message($("createMessage"),err.message,"error");
+}finally{
+b.disabled=false;
+}
+};
+
+$("refreshButton").onclick=loadPlayers;
+$("playerSearch").addEventListener("input",renderPlayers);
+
+$("logoutButton").onclick=()=>{
+ownerSessionToken="";
+players=[];
+$("ownerPanel").classList.remove("active");
+showLogin("player");
+};
 </script>
-</body></html>
+</body>
+</html>
