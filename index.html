@@ -114,7 +114,7 @@ header{padding:14px}
 <h3>Köp bingobricka</h3>
 <label for="playerGameSelect">Välj spel</label>
 <select id="playerGameSelect" style="width:100%;padding:12px;background:#071a38;color:white;border:1px solid #45648e;border-radius:10px;margin:8px 0"></select>
-<div id="playerJackpot" class="notice" style="margin:8px 0">Jackpot / pott: 0 poäng</div><div id="playerNextGame" class="notice hidden" style="margin:8px 0"></div><label for="playerTicketSelect">Välj bricka och pris</label>
+<div id="playerPrizeRules" class="notice" style="margin:8px 0"><strong>Vinster i aktuella spelet</strong><p>Vinstregler visas här.</p></div><div id="playerNextGame" class="notice hidden" style="margin:8px 0"></div><label for="playerTicketSelect">Välj bricka och pris</label>
 <select id="playerTicketSelect" style="width:100%;padding:12px;background:#071a38;color:white;border:1px solid #45648e;border-radius:10px;margin:8px 0"></select>
 <button class="primary" id="buyCardButton">Köp bricka</button>
 <div id="playerActionMessage" class="message"></div>
@@ -325,7 +325,11 @@ async function loadPlayerDashboard(){
   const currentGame=(data.games||[]).find(x=>x.id===gameId);
   if(currentGame?.show_next_game&&nextGame){$("playerNextGame").classList.remove("hidden");$("playerNextGame").textContent="Nästa spel: "+nextGame.name+" · Förberedelse";}else{$("playerNextGame").classList.add("hidden");$("playerNextGame").textContent="";}
   const selectedGame=(data.games||[]).find(g=>g.id===gameId);
-  $("playerJackpot").textContent="Jackpot / pott: "+Number(selectedGame?.jackpot_pool||0)+" poäng";
+  const activeRules=(data.prize_rules||[]).filter(r=>r.game_id===gameId&&r.active&&Number(r.row_number)>=1&&Number(r.row_number)<=5);
+  const rowNames={1:"1 rad",2:"2 rader",3:"3 rader",4:"4 rader",5:"5 rader"};
+  const linkedForRules=new Set((data.game_ticket_types||[]).filter(x=>x.game_id===gameId).map(x=>x.ticket_type_id));
+  const shownRules=activeRules.filter(r=>linkedForRules.has(r.ticket_type_id)).sort((a,b)=>Number(a.row_number)-Number(b.row_number)||Number(a.max_draw_order)-Number(b.max_draw_order));
+  $("playerPrizeRules").innerHTML="<strong>Vinster i aktuella spelet</strong>"+(shownRules.length?Array.from({length:5},(_,i)=>i+1).map(row=>{const rr=shownRules.filter(r=>Number(r.row_number)===row);if(!rr.length)return "";const first=rr[0],second=rr[1];return "<p style='margin:8px 0'><b>"+rowNames[row]+"</b>: "+Number(first.prize_amount)+" poäng till och med dragning "+Number(first.max_draw_order)+(second?" · Från dragning "+(Number(first.max_draw_order)+1)+": "+Number(second.prize_amount)+" poäng":"")+"</p>";}).join(""):"<p>Ägaren har inte lagt in några vinstregler ännu.</p>");
   $("buyCardButton").disabled=!selectedGame?.sales_open || !links.length;
   $("playerTicketSelect").disabled=!selectedGame?.sales_open || !links.length;
   const activeGame=gameId || (data.games||[])[0]?.id;
