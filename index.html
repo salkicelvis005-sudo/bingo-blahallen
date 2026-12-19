@@ -328,7 +328,9 @@ async function loadPlayerDashboard(){
     const game=(data.games||[]).find(g=>g.id===card.game_id);
     const ticket=(data.ticket_types||[]).find(t=>t.id===card.ticket_type_id);
     const fields=card.card_numbers?.fields||[];
-    return '<div class="stat"><strong>Bricka #'+card.ticket_serial+'</strong> · '+escapeHtml(ticket?.name||"Bingobricka")+'<br><small class="muted">'+escapeHtml(game?.name||"Spel")+'</small>'+fields.map((f,fi)=>'<div style="overflow:auto;margin-top:10px"><strong>Fält '+(fi+1)+'</strong><table style="width:100%;text-align:center;border-collapse:collapse"><tr>'+["B","I","N","G","O"].map(l=>'<th style="padding:6px;background:#1768e8">'+l+'</th>').join("")+'</tr>'+Array.from({length:5},(_,row)=>'<tr>'+["B","I","N","G","O"].map(l=>'<td style="padding:8px;border:1px solid #45648e">'+(f[l]?.[row]??"")+'</td>').join("")+'</tr>').join("")+'</table>'+Array.from({length:5},(_,row)=>'<button class="secondary" style="margin:3px" data-card-claim="'+card.id+'" data-row="'+(row+1)+'" data-field="'+(fi+1)+'">Anmäl rad '+(row+1)+'</button>').join("")+'</div>').join("")+'</div>';
+    const drawn=new Set((data.draws||[]).filter(d=>d.game_id===card.game_id).map(d=>d.draw_number));
+    const marked=new Set(card.marked_numbers||[]);
+    return '<div class="stat"><strong>Bricka #'+card.ticket_serial+'</strong> · '+escapeHtml(ticket?.name||"Bingobricka")+'<br><small class="muted">'+escapeHtml(game?.name||"Spel")+'</small>'+fields.map((f,fi)=>'<div style="overflow:auto;margin-top:10px"><strong>Fält '+(fi+1)+'</strong><table style="width:100%;text-align:center;border-collapse:collapse"><tr>'+["B","I","N","G","O"].map(l=>'<th style="padding:6px;background:#1768e8">'+l+'</th>').join("")+'</tr>'+Array.from({length:5},(_,row)=>'<tr>'+["B","I","N","G","O"].map(l=>{const n=f[l]?.[row]??"";const isDrawn=drawn.has(n);const isMarked=marked.has(n);return '<td style="padding:3px;border:1px solid #45648e"><button '+(isDrawn?'data-mark-card="'+card.id+'" data-number="'+n+'"':'disabled')+' style="width:100%;padding:10px 2px;border:0;border-radius:7px;background:'+(isMarked?'#16834b':isDrawn?'#245da5':'#0a1c39')+';color:white;font-weight:700">'+n+'</button></td>';}).join("")+'</tr>').join("")+'</table>'+Array.from({length:5},(_,row)=>'<button class="secondary" style="margin:3px" data-card-claim="'+card.id+'" data-row="'+(row+1)+'" data-field="'+(fi+1)+'">Anmäl rad '+(row+1)+'</button>').join("")+'</div>').join("")+'</div>';
   }).join(""):"Du har inga brickor ännu.";
 }
 $("buyCardButton").onclick=async()=>{
@@ -342,7 +344,14 @@ $("buyCardButton").onclick=async()=>{
   }catch(err){message($("playerActionMessage"),err.message,"error");}
   finally{b.disabled=false;}
 };
-$("playerCards").addEventListener("click",async e=>{const b=e.target.closest("button[data-card-claim]");if(!b)return;b.disabled=true;try{const d=await api("claim_bingo",{card_id:b.dataset.cardClaim,row_number:Number(b.dataset.row),field_number:Number(b.dataset.field)});message($("playerActionMessage"),"Bingo anmäld! Vinst "+d.claim.payout_amount+" poäng väntar på ägarens kontroll.","success");b.textContent="Bingo anmäld";}catch(err){message($("playerActionMessage"),err.message,"error");b.disabled=false;}});
+$("playerCards").addEventListener("click",async e=>{
+ const mark=e.target.closest("button[data-mark-card]");
+ if(mark){
+  mark.disabled=true;
+  try{await api("mark_card_number",{card_id:mark.dataset.markCard,number:Number(mark.dataset.number)});await loadPlayerDashboard();}
+  catch(err){message($("playerActionMessage"),err.message,"error");mark.disabled=false;}
+  return;
+ }const b=e.target.closest("button[data-card-claim]");if(!b)return;b.disabled=true;try{const d=await api("claim_bingo",{card_id:b.dataset.cardClaim,row_number:Number(b.dataset.row),field_number:Number(b.dataset.field)});message($("playerActionMessage"),"Bingo anmäld! Vinst "+d.claim.payout_amount+" poäng väntar på ägarens kontroll.","success");b.textContent="Bingo anmäld";}catch(err){message($("playerActionMessage"),err.message,"error");b.disabled=false;}});
 $("playerGameSelect").addEventListener("change",()=>{if(playerDashboard) {const g=$("playerGameSelect").value; const draws=(playerDashboard.draws||[]).filter(d=>d.game_id===g).sort((a,b)=>a.draw_order-b.draw_order); $("playerDraws").textContent=draws.length?draws.map(d=>d.draw_number).join(" · "):"Inga nummer dragna ännu."; const links=new Set((playerDashboard.game_ticket_types||[]).filter(x=>x.game_id===g).map(x=>x.ticket_type_id)); const tickets=(playerDashboard.ticket_types||[]).filter(t=>links.has(t.id)); $("playerTicketSelect").innerHTML=tickets.map(t=>'<option value="'+t.id+'">'+escapeHtml(t.name)+' · '+Number(t.price)+' poäng</option>').join(""); const game=(playerDashboard.games||[]).find(x=>x.id===g); $("buyCardButton").disabled=!game?.sales_open||!tickets.length; $("playerTicketSelect").disabled=!game?.sales_open||!tickets.length; }});
 let autoDrawTimer=null;
 let autoDrawGameId="";
