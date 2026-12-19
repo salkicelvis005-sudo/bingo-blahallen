@@ -219,9 +219,10 @@ $("ownerTab").onclick=()=>showLogin("owner");
 
 $("playerForm").addEventListener("submit",async e=>{
 e.preventDefault();
-const pin=$("playerPin").value.trim();
-if(!/^\d{4}$/.test(pin)){
-message($("playerLoginMessage"),"Ange exakt fyra siffror.","error");
+const pin=String($("playerPin").value||"").replace(/[^0-9]/g,"").slice(0,4);
+$("playerPin").value=pin;
+if(pin.length!==4 || [...pin].some(ch=>ch<"0" || ch>"9")){
+message($("playerLoginMessage"),"PIN-koden måste innehålla exakt fyra siffror. Inmatade siffror: "+pin.length,"error");
 return;
 }
 const b=$("playerButton");
