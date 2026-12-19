@@ -180,19 +180,22 @@ const body={action,...extra};
 if(ownerSessionToken && action!=="owner_pin_login"){
 body.owner_session_token=ownerSessionToken;
 }
-const {data,error}=await supabase.functions.invoke(
-"bingo-api",
-{body}
-);
-
-if(error){
-throw new Error(data?.error||error.message||"Serverfel");
+const response=await fetch("https://sjmntdlspdyoixskobda.supabase.co/functions/v1/bingo-api",{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"apikey":"sb_publishable_zSl8ZTvfe_sd_fuKLEyc_g_WPLTycgV"
+},
+body:JSON.stringify(body)
+});
+let data={};
+try{data=await response.json();}catch{}
+if(!response.ok){
+throw new Error(data?.error||("Serverfel ("+response.status+")"));
 }
-
 if(!data?.success){
 throw new Error(data?.error||"Åtgärden misslyckades");
 }
-
 return data;
 }
 
