@@ -110,7 +110,17 @@ header{padding:14px}
 <button class="secondary" id="playerLogoutButton">Logga ut</button>
 </div>
 <div class="stat"><h3>Ditt saldo</h3><div><strong id="playerBalance">0 poäng</strong></div><p class="muted">Dina poäng är virtuella spelpoäng och har inget kontantvärde.</p></div>
-<div class="notice">Du är inloggad. Bingospel och köp av bingobrickor är ännu inte aktiverade.</div>
+<div class="stat">
+<h3>Köp bingobricka</h3>
+<label for="playerGameSelect">Välj spel</label>
+<select id="playerGameSelect" style="width:100%;padding:12px;background:#071a38;color:white;border:1px solid #45648e;border-radius:10px;margin:8px 0"></select>
+<label for="playerTicketSelect">Välj bricka och pris</label>
+<select id="playerTicketSelect" style="width:100%;padding:12px;background:#071a38;color:white;border:1px solid #45648e;border-radius:10px;margin:8px 0"></select>
+<button class="primary" id="buyCardButton">Köp bricka</button>
+<div id="playerActionMessage" class="message"></div>
+</div>
+<div class="stat"><h3>Dragna nummer</h3><div id="playerDraws" class="muted">Inga nummer dragna ännu.</div></div>
+<div class="stat"><h3>Mina bingobrickor</h3><div id="playerCards">Du har inga brickor ännu.</div></div>
 </div>
 
 <div id="ownerPanel" class="view">
@@ -149,6 +159,12 @@ header{padding:14px}
 <p class="muted">Hämtar spelare...</p>
 </div>
 
+<div class="stat">
+<h3>Bingospel</h3>
+<div id="ownerGames">Laddar spel...</div>
+<button class="secondary" id="refreshGamesButton">Uppdatera spel</button>
+<div id="gameActionMessage" class="message"></div>
+</div>
 <div id="ownerMessage" class="message"></div>
 </div>
 
@@ -191,9 +207,8 @@ $("loginMessage").className="message";
 
 async function api(action,extra={}){
 const body={action,...extra};
-if(ownerSessionToken && action!=="owner_pin_login"){
-body.owner_session_token=ownerSessionToken;
-}
+if(ownerSessionToken && action!=="owner_pin_login") body.owner_session_token=ownerSessionToken;
+if(playerSessionToken && action!=="player_login") body.player_session_token=playerSessionToken;
 const response=await fetch("https://sjmntdlspdyoixskobda.supabase.co/functions/v1/bingo-api",{
 method:"POST",
 headers:{
@@ -237,6 +252,7 @@ $("login").style.display="none";
 $("playerPanel").classList.add("active");
 $("playerWelcome").textContent="Hej, "+data.player.display_name+"!";
 $("playerBalance").textContent=Number(data.player.balance||0).toFixed(0)+" poäng";
+await loadPlayerDashboard();
 }catch(err){message($("playerLoginMessage"),err.message,"error");}
 finally{b.disabled=false;b.textContent="Logga in som spelare";}
 });
@@ -274,6 +290,7 @@ $("login").style.display="none";
 $("ownerPanel").classList.add("active");
 
 await loadPlayers();
+await loadOwnerGames();
 
 }catch(err){
 message($("loginMessage"),err.message,"error");
@@ -282,6 +299,68 @@ $("ownerButton").disabled=false;
 $("ownerButton").textContent="Logga in som ägare";
 }
 });
+
+
+let playerDashboard=null;
+async function loadPlayerDashboard(){
+  const data=await api("player_dashboard");
+  playerDashboard=data;
+  $("playerBalance").textContent=Number(data.player.balance||0).toFixed(0)+" poäng";
+  $("playerGameSelect").innerHTML=(data.games||[]).map(g=>'<option value="'+g.id+'">'+escapeHtml(g.name)+' · '+(g.sales_open?'Försäljning öppen':g.status==='running'?'Pågår':'Försäljning stängd')+'</option>').join("");
+  const gameIds=new Set((data.games||[]).filter(g=>g.sales_open).map(g=>g.id));
+  const gameId=$("playerGameSelect").value;
+  const links=[];
+  for(const t of data.ticket_types||[]){
+    const available=(data.games||[]).some(g=>g.sales_open);
+    if(available) links.push('<option value="'+t.id+'">'+escapeHtml(t.name)+' · '+Number(t.price)+' poäng</option>');
+  }
+  $("playerTicketSelect").innerHTML=links.join("");
+  $("buyCardButton").disabled=!(data.games||[]).some(g=>g.sales_open) || !links.length;
+  const activeGame=gameId || (data.games||[])[0]?.id;
+  const drawn=(data.draws||[]).filter(d=>d.game_id===activeGame).sort((a,b)=>a.draw_order-b.draw_order);
+  $("playerDraws").textContent=drawn.length?drawn.map(d=>d.draw_number).join(" · "):"Inga nummer dragna ännu.";
+  const cards=(data.cards||[]);
+  $("playerCards").innerHTML=cards.length?cards.map(card=>{
+    const game=(data.games||[]).find(g=>g.id===card.game_id);
+    const ticket=(data.ticket_types||[]).find(t=>t.id===card.ticket_type_id);
+    const fields=card.card_numbers?.fields||[];
+    return '<div class="stat"><strong>Bricka #'+card.ticket_serial+'</strong> · '+escapeHtml(ticket?.name||"Bingobricka")+'<br><small class="muted">'+escapeHtml(game?.name||"Spel")+'</small>'+fields.map((f,fi)=>'<div style="overflow:auto;margin-top:10px"><strong>Fält '+(fi+1)+'</strong><table style="width:100%;text-align:center;border-collapse:collapse"><tr>'+["B","I","N","G","O"].map(l=>'<th style="padding:6px;background:#1768e8">'+l+'</th>').join("")+'</tr>'+Array.from({length:5},(_,row)=>'<tr>'+["B","I","N","G","O"].map(l=>'<td style="padding:8px;border:1px solid #45648e">'+(f[l]?.[row]??"")+'</td>').join("")+'</tr>').join("")+'</table></div>').join("")+'</div>';
+  }).join(""):"Du har inga brickor ännu.";
+}
+$("buyCardButton").onclick=async()=>{
+  const b=$("buyCardButton"); b.disabled=true;
+  try{
+    const gameId=$("playerGameSelect").value, ticketTypeId=$("playerTicketSelect").value;
+    if(!gameId||!ticketTypeId) throw new Error("Det finns inget spel med öppen försäljning.");
+    const result=await api("buy_bingo_card",{game_id:gameId,ticket_type_id:ticketTypeId});
+    message($("playerActionMessage"),"Brickan är köpt! Pris: "+result.purchase.price+" poäng. Kvar: "+result.purchase.balance_after+" poäng.","success");
+    await loadPlayerDashboard();
+  }catch(err){message($("playerActionMessage"),err.message,"error");}
+  finally{b.disabled=false;}
+};
+$("playerGameSelect").addEventListener("change",()=>{if(playerDashboard) {const g=$("playerGameSelect").value; const draws=(playerDashboard.draws||[]).filter(d=>d.game_id===g).sort((a,b)=>a.draw_order-b.draw_order); $("playerDraws").textContent=draws.length?draws.map(d=>d.draw_number).join(" · "):"Inga nummer dragna ännu."; }});
+async function loadOwnerGames(){
+  try{
+    const d=await api("list_games");
+    $("ownerGames").innerHTML=(d.games||[]).map(g=>{
+      const label=g.status==="running"?"Spelet pågår":g.status==="finished"?"Avslutat":"Förberedelse";
+      return '<div class="stat"><strong>'+escapeHtml(g.name)+'</strong><p>'+label+' · '+(g.sales_open?"Försäljning öppen":"Försäljning stängd")+'</p><p>Dragna nummer: laddas i spelvyn</p><div class="actions"><button class="secondary" data-game-action="sales" data-id="'+g.id+'" data-open="'+(!g.sales_open)+'">'+(g.sales_open?"Stäng försäljning":"Öppna försäljning")+'</button><button class="primary" data-game-action="start" data-id="'+g.id+'" '+(g.status!=="setup"?"disabled":"")+'>Starta spel</button><button class="secondary" data-game-action="draw" data-id="'+g.id+'" '+(g.status!=="running"?"disabled":"")+'>Dra nästa nummer</button></div></div>';
+    }).join("")||"Inga spel skapade ännu.";
+  }catch(err){$("ownerGames").textContent=err.message;}
+}
+$("ownerGames").addEventListener("click",async e=>{
+ const b=e.target.closest("button[data-game-action]"); if(!b)return;
+ b.disabled=true;
+ try{
+  const action=b.dataset.gameAction, game_id=b.dataset.id;
+  if(action==="sales") await api("set_sales",{game_id,open:b.dataset.open==="true"});
+  if(action==="start") {if(!confirm("Starta spelet? Försäljningen stängs.")) return; await api("start_game",{game_id});}
+  if(action==="draw"){const d=await api("draw_next",{game_id});message($("gameActionMessage"),"Draget nummer: "+d.draw.draw_number,"success");}
+  await loadOwnerGames();
+ }catch(err){message($("gameActionMessage"),err.message,"error");}
+ finally{b.disabled=false;}
+});
+$("refreshGamesButton").onclick=loadOwnerGames;
 
 async function loadPlayers(){
 $("playersList").innerHTML='<p class="muted">Hämtar spelare...</p>';
