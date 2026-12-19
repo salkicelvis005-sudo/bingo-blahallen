@@ -84,10 +84,13 @@ header{padding:14px}
 
 <div id="playerLogin" class="view active">
 <h2>Spelarinloggning</h2>
-<label for="playerPin">Din fyrsiffriga PIN-kod</label>
-<input id="playerPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
-<button class="primary" disabled>Spelarinloggning kopplas in i nästa steg</button>
-<div class="notice">Spelarinloggningen är ännu inte aktiverad.</div>
+<form id="playerForm">
+<label for="playerPin">Din fyrsiffriga spelar-PIN</label>
+<input id="playerPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" placeholder="••••" required>
+<button class="primary" id="playerButton" type="submit">Logga in som spelare</button>
+</form>
+<div id="playerLoginMessage" class="message"></div>
+<p class="muted">Använd spelarens PIN som ägaren visar under ”Visa PIN”. Ägarens egen PIN fungerar inte här.</p>
 </div>
 
 <div id="ownerLogin" class="view">
@@ -99,6 +102,15 @@ header{padding:14px}
 </form>
 <div id="loginMessage" class="message"></div>
 </div>
+</div>
+
+<div id="playerPanel" class="view">
+<div class="toolbar">
+<div><h2 id="playerWelcome">Spelare</h2><span class="muted">Välkommen till Bingo Blåhallen</span></div>
+<button class="secondary" id="playerLogoutButton">Logga ut</button>
+</div>
+<div class="stat"><h3>Ditt saldo</h3><div><strong id="playerBalance">0 poäng</strong></div><p class="muted">Dina poäng är virtuella spelpoäng och har inget kontantvärde.</p></div>
+<div class="notice">Du är inloggad. Bingospel och köp av bingobrickor är ännu inte aktiverade.</div>
 </div>
 
 <div id="ownerPanel" class="view">
@@ -158,6 +170,7 @@ const supabase=createClient(
 const $=id=>document.getElementById(id);
 
 let ownerSessionToken="";
+let playerSessionToken="";
 let players=[];
 
 function message(el,text,type="success"){
@@ -168,6 +181,7 @@ el.className="message "+type;
 function showLogin(type){
 $("login").style.display="block";
 $("ownerPanel").classList.remove("active");
+$("playerPanel").classList.remove("active");
 $("playerLogin").classList.toggle("active",type==="player");
 $("ownerLogin").classList.toggle("active",type==="owner");
 $("playerTab").classList.toggle("active",type==="player");
@@ -202,6 +216,36 @@ return data;
 
 $("playerTab").onclick=()=>showLogin("player");
 $("ownerTab").onclick=()=>showLogin("owner");
+
+$("playerForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const pin=$("playerPin").value.trim();
+if(!/^\\d{4}$/.test(pin)){
+message($("playerLoginMessage"),"Ange exakt fyra siffror.","error");
+return;
+}
+const b=$("playerButton");
+b.disabled=true;
+b.textContent="Kontrollerar...";
+try{
+const data=await api("player_login",{pin});
+if(!data.session_token||!data.player) throw new Error("Ogiltigt svar från servern.");
+playerSessionToken=data.session_token;
+$("playerPin").value="";
+$("login").style.display="none";
+$("playerPanel").classList.add("active");
+$("playerWelcome").textContent="Hej, "+data.player.display_name+"!";
+$("playerBalance").textContent=Number(data.player.balance||0).toFixed(0)+" poäng";
+}catch(err){message($("playerLoginMessage"),err.message,"error");}
+finally{b.disabled=false;b.textContent="Logga in som spelare";}
+});
+
+$("playerLogoutButton").onclick=()=>{
+playerSessionToken="";
+$("playerPanel").classList.remove("active");
+$("login").style.display="block";
+showLogin("player");
+};
 
 $("ownerForm").addEventListener("submit",async e=>{
 e.preventDefault();
