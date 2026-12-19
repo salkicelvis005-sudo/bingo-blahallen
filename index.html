@@ -363,8 +363,8 @@ async function loadPlayerDashboard(){
   const drawn=(data.draws||[]).filter(d=>d.game_id===activeGame).sort((a,b)=>a.draw_order-b.draw_order);
   $("playerLastDraw").textContent=drawn.length?drawn[drawn.length-1].draw_number:"—";
   $("playerDraws").innerHTML=drawn.length?drawn.map(d=>'<span style="display:inline-flex;background:#16834b;color:white;border-radius:20px;padding:7px 10px;margin:3px;font-weight:700">'+d.draw_number+'</span>').join(""):"Inga nummer dragna ännu.";
-  // Visa bara brickor för spel som faktiskt pågår. Brickor från förberedda eller avslutade spel visas inte i spelvyn.
-  const activeGameIds=new Set((data.games||[]).filter(g=>g.status==="running").map(g=>g.id));
+  // Visa brickor för spelet som pågår eller där försäljningen fortfarande är öppen. Dölj avslutade och stängda förberedda spel.
+  const activeGameIds=new Set((data.games||[]).filter(g=>g.status==="running"||g.sales_open===true).map(g=>g.id));
   const cards=(data.cards||[]).filter(card=>activeGameIds.has(card.game_id));
   $("playerCards").innerHTML=cards.length?cards.map(card=>{
     const game=(data.games||[]).find(g=>g.id===card.game_id);
