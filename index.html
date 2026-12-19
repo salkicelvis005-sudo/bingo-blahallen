@@ -220,7 +220,7 @@ $("ownerTab").onclick=()=>showLogin("owner");
 $("playerForm").addEventListener("submit",async e=>{
 e.preventDefault();
 const pin=$("playerPin").value.trim();
-if(!/^\\d{4}$/.test(pin)){
+if(!/^\d{4}$/.test(pin)){
 message($("playerLoginMessage"),"Ange exakt fyra siffror.","error");
 return;
 }
