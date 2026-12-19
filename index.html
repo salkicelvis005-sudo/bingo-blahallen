@@ -369,8 +369,8 @@ async function loadOwnerGames(){
   const previous=picker.value;
   picker.innerHTML='<option value="">Välj huvudspel</option>'+games.map(g=>'<option value="'+g.id+'">'+escapeHtml(g.name)+(g.is_featured?' · Huvudspel':'')+'</option>').join("");
   if(games.some(g=>g.id===previous))picker.value=previous;
-  const g=games.find(x=>x.is_featured)||games[0];
-  if(!g){$("ownerGames").innerHTML="Inget aktivt spel. Skapa ett nytt spel ovan.";return;}
+  const g=games.find(x=>x.is_featured);
+  if(!g){$("ownerGames").innerHTML="Inget huvudspel valt. Välj ett spel i listan ovan eller skapa ett nytt spel.";return;}
   const gameDraws=(d.draws||[]).filter(x=>x.game_id===g.id).sort((a,b)=>a.draw_order-b.draw_order);
   const drawnNums=new Set(gameDraws.map(x=>x.draw_number));
   const lastDraw=gameDraws[gameDraws.length-1];
