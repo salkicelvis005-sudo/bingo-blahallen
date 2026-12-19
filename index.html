@@ -160,6 +160,7 @@ header{padding:14px}
 </div>
 
 <div class="stat"><h3>Vinstanmälningar</h3><div id="ownerClaims">Laddar vinstanmälningar...</div><button class="secondary" id="refreshClaimsButton">Uppdatera vinster</button></div>
+<div class="stat"><h3>Skapa nytt spel</h3><input id="newGameName" maxlength="80" placeholder="Spelnamn, t.ex. Fredagsbingo"><button class="primary" id="createGameButton">Skapa spel</button><div id="createGameMessage" class="message"></div></div>
 <div class="stat">
 <h3>Bingospel</h3>
 <div id="ownerGames">Laddar spel...</div>
@@ -367,6 +368,7 @@ $("ownerGames").addEventListener("click",async e=>{
 async function loadOwnerClaims(){try{const d=await api("list_claims");$("ownerClaims").innerHTML=(d.claims||[]).map(x=>'<div class="stat"><strong>'+escapeHtml(x.players?.display_name||"Spelare")+'</strong><p>'+escapeHtml(x.games?.name||"Spel")+' · Fält '+x.field_number+' · Rad '+x.row_number+'</p><p>Vinst: '+Number(x.payout_amount)+' poäng · Dragna nummer: '+x.draw_count+'</p><div class="actions"><button class="primary" data-claim-action="approve" data-id="'+x.id+'">Godkänn och betala</button><button class="danger" data-claim-action="reject" data-id="'+x.id+'">Avvisa</button></div></div>').join("")||"Inga väntande vinstanmälningar.";}catch(err){$("ownerClaims").textContent=err.message;}}
 $("ownerClaims").addEventListener("click",async e=>{const b=e.target.closest("button[data-claim-action]");if(!b)return;if(b.dataset.claimAction==="approve"&&!confirm("Godkänn vinsten och betala poängen?"))return;b.disabled=true;try{await api("review_claim",{claim_id:b.dataset.id,decision:b.dataset.claimAction});await loadOwnerClaims();await loadPlayers();message($("gameActionMessage"),"Vinstanmälan behandlad.","success");}catch(err){message($("gameActionMessage"),err.message,"error");b.disabled=false;}});
 $("refreshClaimsButton").onclick=loadOwnerClaims;
+$("createGameButton").onclick=async()=>{const name=$("newGameName").value.trim();const b=$("createGameButton");b.disabled=true;try{const d=await api("create_game",{name});$("newGameName").value="";message($("createGameMessage"),"Spelet "+d.game.name+" har skapats. Öppna försäljningen när du är redo.","success");await loadOwnerGames();}catch(err){message($("createGameMessage"),err.message,"error");}finally{b.disabled=false;}};
 $("refreshGamesButton").onclick=loadOwnerGames;
 
 async function loadPlayers(){
