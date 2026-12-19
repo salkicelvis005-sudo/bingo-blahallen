@@ -357,8 +357,8 @@ async function loadPlayerDashboard(){
   if(currentGame?.show_next_game&&nextGame){$("playerNextGame").classList.remove("hidden");$("playerNextGame").textContent="Nästa spel: "+nextGame.name+" · Förberedelse";}else{$("playerNextGame").classList.add("hidden");$("playerNextGame").textContent="";}
   const selectedGame=(data.games||[]).find(g=>g.id===gameId);
   renderPlayerPrizeRules(data,gameId);
-  $("buyCardButton").disabled=!selectedGame?.sales_open || !links.length;
-  $("playerTicketSelect").disabled=!selectedGame?.sales_open || !links.length;
+  $("buyCardButton").disabled=!selectedGame?.sales_open || !availableTickets.length;
+  $("playerTicketSelect").disabled=!selectedGame?.sales_open || !availableTickets.length;
   const activeGame=gameId || (data.games||[])[0]?.id;
   const drawn=(data.draws||[]).filter(d=>d.game_id===activeGame).sort((a,b)=>a.draw_order-b.draw_order);
   $("playerLastDraw").textContent=drawn.length?drawn[drawn.length-1].draw_number:"—";
