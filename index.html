@@ -42,7 +42,6 @@ label{font-size:14px;color:#c8d9f2}
 .balance-tools{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .balance-tools input,.balance-tools select{margin:0;width:100%;padding:10px;border-radius:9px;background:#071a38;color:white;border:1px solid #45648e}
 .balance-tools button{grid-column:1/-1}
-.balance-tools .reason{grid-column:1/-1}
 .actions button{padding:9px 11px}
 .pill{font-size:12px;padding:4px 8px;border-radius:20px;background:#27583f}
 .pill.off{background:#71313b}
@@ -177,14 +176,13 @@ $("loginMessage").className="message";
 }
 
 async function api(action,extra={}){
+const body={action,...extra};
+if(ownerSessionToken && action!=="owner_pin_login"){
+body.owner_session_token=ownerSessionToken;
+}
 const {data,error}=await supabase.functions.invoke(
 "bingo-api",
-{
-body:{action,...extra},
-headers:ownerSessionToken
-?{Authorization:"Bearer "+ownerSessionToken}
-:{}
-}
+{body}
 );
 
 if(error){
@@ -296,10 +294,6 @@ ${p.active?"Inaktivera":"Aktivera"}
 type="number" min="1" max="1000000"
 step="1" placeholder="Antal poäng">
 
-<input class="reason"
-data-reason="${p.id}"
-maxlength="200"
-placeholder="Anledning, t.ex. bonus eller korrigering">
 
 <button class="primary"
 data-action="balance"
@@ -340,17 +334,14 @@ document.querySelector(`[data-amount="${id}"]`).value
 
 const mode=document.querySelector(`[data-mode="${id}"]`).value;
 
-const reason=document.querySelector(`[data-reason="${id}"]`).value.trim();
-
-if(!Number.isFinite(amount)||amount<=0||!reason){
-throw new Error("Ange ett giltigt antal poäng och en anledning.");
+if(!Number.isFinite(amount)||!Number.isInteger(amount)||amount<=0){
+throw new Error("Ange ett giltigt heltal för poängen.");
 }
 
 const d=await api("adjust_player_balance",{
 player_id:id,
 amount,
-mode,
-reason
+mode
 });
 
 const r=d.result||{};
