@@ -162,7 +162,9 @@ header{padding:14px}
 <div class="stat"><h3>Vinstanmälningar</h3><div id="ownerClaims">Laddar vinstanmälningar...</div><button class="secondary" id="refreshClaimsButton">Uppdatera vinster</button></div>
 <div class="stat"><h3>Skapa nytt spel</h3><input id="newGameName" maxlength="80" placeholder="Spelnamn, t.ex. Fredagsbingo"><button class="primary" id="createGameButton">Skapa spel</button><div id="createGameMessage" class="message"></div></div>
 <div class="stat">
-<h3>Bingospel</h3>
+<h3>Bingospel – huvudspel</h3>
+<p class="muted">Välj vilket spel som ska visas överst. Endast ett huvudspel visas åt gången.</p>
+<div class="actions"><select id="gamePrioritySelect" style="padding:10px;background:#071a38;color:white;border:1px solid #45648e;border-radius:8px;flex:1"><option value="">Välj huvudspel</option></select><button class="secondary" id="setFeaturedGameButton">Visa detta spel</button></div>
 <div id="ownerGames">Laddar spel...</div>
 <button class="secondary" id="refreshGamesButton">Uppdatera spel</button>
 <div id="gameActionMessage" class="message"></div>
@@ -359,17 +361,24 @@ $("playerGameSelect").addEventListener("change",()=>{if(playerDashboard) {const 
 let autoDrawTimer=null;
 let autoDrawGameId="";
 async function loadOwnerGames(){
-  try{
-    const d=await api("list_games");
-    $("ownerGames").innerHTML=(d.games||[]).map(g=>{
-      const label=g.status==="running"?"Spelet pågår":g.status==="finished"?"Avslutat":"Förberedelse";
-      const gameDraws=(d.draws||[]).filter(x=>x.game_id===g.id).sort((a,b)=>a.draw_order-b.draw_order);
-      const drawnNums=new Set(gameDraws.map(x=>x.draw_number));
-      const lastDraw=gameDraws[gameDraws.length-1];
-      const board=Array.from({length:75},(_,i)=>i+1).map(n=>'<span style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin:2px;border-radius:50%;font-weight:700;background:'+(drawnNums.has(n)?'#16834b':'#0a1c39')+';color:white">'+n+'</span>').join("");
-      return '<div class="stat"><strong>'+escapeHtml(g.name)+'</strong><p>'+label+' · '+(g.sales_open?"Försäljning öppen":"Försäljning stängd")+'</p><div style="background:#071a38;padding:12px;border-radius:12px;text-align:center;margin:10px 0"><small>Senast draget · '+gameDraws.length+'/75</small><div style="font-size:38px;font-weight:800;margin:6px">'+(lastDraw?lastDraw.draw_number:"—")+'</div><small>'+gameDraws.map(x=>x.draw_number).join(" · ")+'</small></div><div style="display:flex;flex-wrap:wrap;justify-content:center">'+board+'</div><div class="actions"><button class="secondary" data-game-action="sales" data-id="'+g.id+'" data-open="'+(!g.sales_open)+'" '+(g.status!=="setup"?"disabled":"")+'>'+(g.sales_open?"Stäng försäljning":"Öppna försäljning")+'</button><button class="primary" data-game-action="start" data-id="'+g.id+'" '+(g.status!=="setup"?"disabled":"")+'>Starta spel</button><button class="secondary" data-game-action="draw" data-id="'+g.id+'" '+(g.status!=="running"?"disabled":"")+'>Dra nästa nummer</button><select data-interval="'+g.id+'" style="padding:9px;background:#071a38;color:white;border:1px solid #45648e;border-radius:8px"><option value="3">3 sek</option><option value="5" selected>5 sek</option><option value="8">8 sek</option><option value="10">10 sek</option></select><button class="secondary" data-game-action="auto" data-id="'+g.id+'" '+(g.status!=="running"?"disabled":"")+'>Starta automatisk dragning</button><button class="danger" data-game-action="finish" data-id="'+g.id+'" '+(g.status!=="running"?"disabled":"")+'>Avsluta spel</button></div></div>';
-    }).join("")||"Inga spel skapade ännu.";
-  }catch(err){$("ownerGames").textContent=err.message;}
+ try{
+  const d=await api("list_games");
+  const games=d.games||[];
+  const picker=$("gamePrioritySelect");
+  const previous=picker.value;
+  picker.innerHTML='<option value="">Välj huvudspel</option>'+games.map(g=>'<option value="'+g.id+'">'+escapeHtml(g.name)+(g.is_featured?' · Huvudspel':'')+'</option>').join("");
+  if(games.some(g=>g.id===previous))picker.value=previous;
+  const g=games.find(x=>x.is_featured)||games[0];
+  if(!g){$("ownerGames").innerHTML="Inget aktivt spel. Skapa ett nytt spel ovan.";return;}
+  const gameDraws=(d.draws||[]).filter(x=>x.game_id===g.id).sort((a,b)=>a.draw_order-b.draw_order);
+  const drawnNums=new Set(gameDraws.map(x=>x.draw_number));
+  const lastDraw=gameDraws[gameDraws.length-1];
+  const board=Array.from({length:75},(_,i)=>i+1).map(n=>'<span style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin:2px;border-radius:50%;font-weight:700;background:'+(drawnNums.has(n)?'#16834b':'#0a1c39')+';color:white">'+n+'</span>').join("");
+  const label=g.status==="running"?"Spelet pågår":"Förberedelse";
+  $("ownerGames").innerHTML='<div class="stat"><strong>'+escapeHtml(g.name)+'</strong><p>'+label+' · '+(g.sales_open?"Försäljning öppen":"Försäljning stängd")+'</p><label for="jackpotPoolInput">Jackpot / pott (poäng)</label><div class="actions"><input id="jackpotPoolInput" type="number" min="0" max="1000000" step="1" value="'+Number(g.jackpot_pool||0)+'" style="max-width:180px"><button class="secondary" id="saveGameSettingsButton">Spara pott</button></div><div style="background:#071a38;padding:12px;border-radius:12px;text-align:center;margin:10px 0"><small>Senast draget · '+gameDraws.length+'/75</small><div style="font-size:38px;font-weight:800;margin:6px">'+(lastDraw?lastDraw.draw_number:"—")+'</div><small>'+gameDraws.map(x=>x.draw_number).join(" · ")+'</small></div><div style="display:flex;flex-wrap:wrap;justify-content:center">'+board+'</div><div class="actions"><button class="secondary" data-game-action="sales" data-id="'+g.id+'" data-open="'+(!g.sales_open)+'" '+(g.status!=="setup"?"disabled":"")+'>'+(g.sales_open?"Stäng försäljning":"Öppna försäljning")+'</button><button class="primary" data-game-action="start" data-id="'+g.id+'" '+(g.status!=="setup"?"disabled":"")+'>Starta spel</button><button class="secondary" data-game-action="draw" data-id="'+g.id+'" '+(g.status!=="running"?"disabled":"")+'>Dra nästa nummer</button><select data-interval="'+g.id+'" style="padding:9px;background:#071a38;color:white;border:1px solid #45648e;border-radius:8px"><option value="3">3 sek</option><option value="5" selected>5 sek</option><option value="8">8 sek</option><option value="10">10 sek</option></select><button class="secondary" data-game-action="auto" data-id="'+g.id+'" '+(g.status!=="running"?"disabled":"")+'>Starta automatisk dragning</button><button class="danger" data-game-action="finish" data-id="'+g.id+'" '+(g.status!=="running"?"disabled":"")+'>Avsluta spel</button></div></div>';
+  $("saveGameSettingsButton").onclick=async()=>{const value=Number($("jackpotPoolInput").value);const b=$("saveGameSettingsButton");b.disabled=true;try{await api("update_game_settings",{game_id:g.id,jackpot_pool:value});message($("gameActionMessage"),"Pott sparad: "+value+" poäng.","success");await loadOwnerGames();}catch(err){message($("gameActionMessage"),err.message,"error");}finally{b.disabled=false;}};
+ }
+ catch(err){$("ownerGames").textContent=err.message;}
 }
 $("ownerGames").addEventListener("click",async e=>{
  const b=e.target.closest("button[data-game-action]"); if(!b)return;
@@ -389,6 +398,7 @@ async function loadOwnerClaims(){try{const d=await api("list_claims");$("ownerCl
 $("ownerClaims").addEventListener("click",async e=>{const b=e.target.closest("button[data-claim-action]");if(!b)return;if(b.dataset.claimAction==="approve"&&!confirm("Godkänn vinsten och betala poängen?"))return;b.disabled=true;try{await api("review_claim",{claim_id:b.dataset.id,decision:b.dataset.claimAction});await loadOwnerClaims();await loadPlayers();message($("gameActionMessage"),"Vinstanmälan behandlad.","success");}catch(err){message($("gameActionMessage"),err.message,"error");b.disabled=false;}});
 $("refreshClaimsButton").onclick=loadOwnerClaims;
 $("createGameButton").onclick=async()=>{const name=$("newGameName").value.trim();const b=$("createGameButton");b.disabled=true;try{const d=await api("create_game",{name});$("newGameName").value="";message($("createGameMessage"),"Spelet "+d.game.name+" har skapats. Öppna försäljningen när du är redo.","success");await loadOwnerGames();}catch(err){message($("createGameMessage"),err.message,"error");}finally{b.disabled=false;}};
+$("setFeaturedGameButton").onclick=async()=>{const game_id=$("gamePrioritySelect").value;if(!game_id){message($("gameActionMessage"),"Välj ett spel först.","error");return;}const g=(await api("list_games")).games.find(x=>x.id===game_id);const amount=Number(g?.jackpot_pool||0);const b=$("setFeaturedGameButton");b.disabled=true;try{await api("update_game_settings",{game_id,jackpot_pool:amount,set_featured:true});message($("gameActionMessage"),"Huvudspelet har ändrats.","success");await loadOwnerGames();}catch(err){message($("gameActionMessage"),err.message,"error");}finally{b.disabled=false;}};
 $("refreshGamesButton").onclick=loadOwnerGames;
 setInterval(()=>{if(playerSessionToken)loadPlayerDashboard().catch(()=>{});if(ownerSessionToken){loadOwnerGames();loadOwnerClaims();}},5000);
 
