@@ -310,20 +310,22 @@ let playerDashboard=null;
 function renderPlayerPrizeRules(data,gameId){
   const rowNames={1:"1 rad",2:"2 rader",3:"3 rader",4:"4 rader",5:"5 rader"};
   const linked=new Set((data.game_ticket_types||[]).filter(x=>x.game_id===gameId).map(x=>x.ticket_type_id));
-  const types=(data.ticket_types||[]).filter(t=>linked.has(t.id));
-  const blocks=[];
-  for(const t of types){
-    const rules=(data.prize_rules||[]).filter(r=>r.game_id===gameId&&r.ticket_type_id===t.id&&r.active&&Number(r.row_number)>=1&&Number(r.row_number)<=5);
-    const rows=[];
-    for(let row=1;row<=5;row++){
-      const rr=rules.filter(r=>Number(r.row_number)===row).sort((a,b)=>Number(a.max_draw_order)-Number(b.max_draw_order));
+  const active=(data.prize_rules||[]).filter(r=>r.game_id===gameId&&linked.has(r.ticket_type_id)&&r.active&&Number(r.row_number)>=1&&Number(r.row_number)<=5);
+  const rows=[];
+  for(let row=1;row<=5;row++){
+    const variants=[];
+    const rowRules=active.filter(r=>Number(r.row_number)===row);
+    const typeIds=[...new Set(rowRules.map(r=>r.ticket_type_id))];
+    for(const typeId of typeIds){
+      const rr=rowRules.filter(r=>r.ticket_type_id===typeId).sort((a,b)=>Number(a.max_draw_order)-Number(b.max_draw_order));
       if(!rr.length) continue;
       const first=rr[0],second=rr[1];
-      rows.push("<p style='margin:7px 0'><b>"+rowNames[row]+"</b>: "+Number(first.prize_amount)+" poäng till och med dragning "+Number(first.max_draw_order)+(second?" · Därefter "+Number(second.prize_amount)+" poäng tills raden vinns":"")+"</p>");
+      const label=Number(first.prize_amount)+" poäng till och med dragning "+Number(first.max_draw_order)+(second?" · därefter "+Number(second.prize_amount)+" poäng tills bingo":"");
+      if(!variants.includes(label)) variants.push(label);
     }
-    if(rows.length) blocks.push("<div style='border-top:1px solid #45648e;padding-top:7px;margin-top:7px'><b>"+escapeHtml(t.name)+" · "+Number(t.price)+" poäng per bricka</b>"+rows.join("")+"</div>");
+    if(variants.length) rows.push("<p style='margin:8px 0'><b>"+rowNames[row]+":</b> "+variants.join(" / ")+"</p>");
   }
-  $("playerPrizeRules").innerHTML="<strong>Vinstregler i valt spel</strong>"+(blocks.length?blocks.join(""):"<p>Ägaren har inte lagt in några vinstregler ännu.</p>")+"<p class='muted'>Om flera spelare får bingo på samma rad delas potten efter brickornas priser. Ägaren godkänner vinsterna innan poängen betalas ut.</p>";
+  $("playerPrizeRules").innerHTML="<strong>Vinstpotter</strong>"+(rows.length?rows.join(""):"<p>Vinstpotter visas när ägaren har sparat dem.</p>")+"<p class='muted'>Flera vinnare delar potten efter brickornas pris. Utbetalning sker när ägaren godkänner.</p>";
 }
 
 async function loadPlayerDashboard(){
