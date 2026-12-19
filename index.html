@@ -307,15 +307,16 @@ async function loadPlayerDashboard(){
   playerDashboard=data;
   $("playerBalance").textContent=Number(data.player.balance||0).toFixed(0)+" poäng";
   $("playerGameSelect").innerHTML=(data.games||[]).map(g=>'<option value="'+g.id+'">'+escapeHtml(g.name)+' · '+(g.sales_open?'Försäljning öppen':g.status==='running'?'Pågår':'Försäljning stängd')+'</option>').join("");
-  const gameIds=new Set((data.games||[]).filter(g=>g.sales_open).map(g=>g.id));
   const gameId=$("playerGameSelect").value;
   const links=[];
+  const linked=new Set((data.game_ticket_types||[]).filter(x=>x.game_id===gameId).map(x=>x.ticket_type_id));
   for(const t of data.ticket_types||[]){
-    const available=(data.games||[]).some(g=>g.sales_open);
-    if(available) links.push('<option value="'+t.id+'">'+escapeHtml(t.name)+' · '+Number(t.price)+' poäng</option>');
+    if(linked.has(t.id)) links.push('<option value="'+t.id+'">'+escapeHtml(t.name)+' · '+Number(t.price)+' poäng</option>');
   }
   $("playerTicketSelect").innerHTML=links.join("");
-  $("buyCardButton").disabled=!(data.games||[]).some(g=>g.sales_open) || !links.length;
+  const selectedGame=(data.games||[]).find(g=>g.id===gameId);
+  $("buyCardButton").disabled=!selectedGame?.sales_open || !links.length;
+  $("playerTicketSelect").disabled=!selectedGame?.sales_open || !links.length;
   const activeGame=gameId || (data.games||[])[0]?.id;
   const drawn=(data.draws||[]).filter(d=>d.game_id===activeGame).sort((a,b)=>a.draw_order-b.draw_order);
   $("playerDraws").textContent=drawn.length?drawn.map(d=>d.draw_number).join(" · "):"Inga nummer dragna ännu.";
@@ -338,7 +339,7 @@ $("buyCardButton").onclick=async()=>{
   }catch(err){message($("playerActionMessage"),err.message,"error");}
   finally{b.disabled=false;}
 };
-$("playerGameSelect").addEventListener("change",()=>{if(playerDashboard) {const g=$("playerGameSelect").value; const draws=(playerDashboard.draws||[]).filter(d=>d.game_id===g).sort((a,b)=>a.draw_order-b.draw_order); $("playerDraws").textContent=draws.length?draws.map(d=>d.draw_number).join(" · "):"Inga nummer dragna ännu."; }});
+$("playerGameSelect").addEventListener("change",()=>{if(playerDashboard) {const g=$("playerGameSelect").value; const draws=(playerDashboard.draws||[]).filter(d=>d.game_id===g).sort((a,b)=>a.draw_order-b.draw_order); $("playerDraws").textContent=draws.length?draws.map(d=>d.draw_number).join(" · "):"Inga nummer dragna ännu."; const links=new Set((playerDashboard.game_ticket_types||[]).filter(x=>x.game_id===g).map(x=>x.ticket_type_id)); const tickets=(playerDashboard.ticket_types||[]).filter(t=>links.has(t.id)); $("playerTicketSelect").innerHTML=tickets.map(t=>'<option value="'+t.id+'">'+escapeHtml(t.name)+' · '+Number(t.price)+' poäng</option>').join(""); const game=(playerDashboard.games||[]).find(x=>x.id===g); $("buyCardButton").disabled=!game?.sales_open||!tickets.length; $("playerTicketSelect").disabled=!game?.sales_open||!tickets.length; }});
 async function loadOwnerGames(){
   try{
     const d=await api("list_games");
