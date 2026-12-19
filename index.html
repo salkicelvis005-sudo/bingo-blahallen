@@ -309,23 +309,31 @@ $("ownerButton").textContent="Logga in som ägare";
 let playerDashboard=null;
 function renderPlayerPrizeRules(data,gameId){
   const rowNames={1:"1 rad",2:"2 rader",3:"3 rader",4:"4 rader",5:"5 rader"};
+  const drawCount=(data.draws||[]).filter(d=>d.game_id===gameId).length;
+  const won=new Set((data.won_rows||[]).filter(x=>x.game_id===gameId&&x.status==="approved").map(x=>Number(x.row_number)));
   const linked=new Set((data.game_ticket_types||[]).filter(x=>x.game_id===gameId).map(x=>x.ticket_type_id));
   const active=(data.prize_rules||[]).filter(r=>r.game_id===gameId&&linked.has(r.ticket_type_id)&&r.active&&Number(r.row_number)>=1&&Number(r.row_number)<=5);
   const rows=[];
   for(let row=1;row<=5;row++){
-    const variants=[];
+    if(won.has(row)) continue;
     const rowRules=active.filter(r=>Number(r.row_number)===row);
     const typeIds=[...new Set(rowRules.map(r=>r.ticket_type_id))];
+    const variants=[];
     for(const typeId of typeIds){
       const rr=rowRules.filter(r=>r.ticket_type_id===typeId).sort((a,b)=>Number(a.max_draw_order)-Number(b.max_draw_order));
       if(!rr.length) continue;
       const first=rr[0],second=rr[1];
-      const label=Number(first.prize_amount)+" poäng till och med dragning "+Number(first.max_draw_order)+(second?" · därefter "+Number(second.prize_amount)+" poäng tills bingo":"");
-      if(!variants.includes(label)) variants.push(label);
+      let label="";
+      if(drawCount<=Number(first.max_draw_order)){
+        if(Number(first.prize_amount)>0) label=Number(first.prize_amount)+" poäng · till och med dragning "+Number(first.max_draw_order);
+      }else if(second&&Number(second.prize_amount)>0){
+        label=Number(second.prize_amount)+" poäng · aktiv pott tills någon får bingo";
+      }
+      if(label&&!variants.includes(label)) variants.push(label);
     }
     if(variants.length) rows.push("<p style='margin:8px 0'><b>"+rowNames[row]+":</b> "+variants.join(" / ")+"</p>");
   }
-  $("playerPrizeRules").innerHTML="<strong>Vinstpotter</strong>"+(rows.length?rows.join(""):"<p>Vinstpotter visas när ägaren har sparat dem.</p>")+"<p class='muted'>Flera vinnare delar potten efter brickornas pris. Utbetalning sker när ägaren godkänner.</p>";
+  $("playerPrizeRules").innerHTML="<strong>Vinstpotter</strong><p class='muted'>Dragningar genomförda: "+drawCount+"</p>"+(rows.length?rows.join(""):"<p>Inga aktiva potter just nu.</p>")+"<p class='muted'>När ägaren godkänner bingo försvinner potten för den raden. Flera vinnare delar potten efter brickornas pris.</p>";
 }
 
 async function loadPlayerDashboard(){
