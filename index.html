@@ -170,12 +170,8 @@ header{padding:14px}
   </div>
   <div class="roulette-selected" id="rouletteSelected">Valt spelval: Rött</div>
   <button type="button" class="roulette-add" id="rouletteAddBet">＋ LÄGG TILL INSATS</button>
-  <div class="roulette-ticket">
-    <div class="roulette-ticket-head"><strong>DIN KUPONG</strong><span id="rouletteBetCount">0 insatser</span></div>
-    <div id="rouletteBetList" class="muted" style="font-size:13px;margin-top:8px">Välj nummer eller speltyp och lägg till insatsen.</div>
-    <div class="roulette-total"><span>Total insats</span><span id="rouletteBetTotal">0 poäng</span></div>
-    <p id="rouletteBudget" style="font-size:12px;color:#c5d8ce;margin:6px 0 0">Tillgängligt saldo: 0 poäng</p>
-  </div>
+  <div class="roulette-total" style="margin-top:12px"><span>Total insats</span><span id="rouletteBetTotal">0 poäng</span></div>
+  <p id="rouletteBudget" style="font-size:12px;color:#c5d8ce;margin:6px 0 0">Tillgängligt saldo: 0 poäng</p>
   <select id="casinoChoice" class="hidden"><option value="red">red</option></select>
 </div>
   </div>
@@ -839,12 +835,9 @@ function renderRouletteCoins(){
 }
 function renderRouletteTicket(){
   const total=rouletteTotal(),balance=Number(String($("playerBalance").textContent).replace(/[^0-9.-]/g,""))||0;
-  $("rouletteBetCount").textContent=rouletteBets.length+" insatser";
   $("rouletteBetTotal").textContent=total+" poäng";
   $("rouletteBudget").textContent="Tillgängligt saldo: "+balance+" poäng · Kvar efter insatser: "+(balance-total)+" poäng";
-  $("rouletteBetList").innerHTML=rouletteBets.length?rouletteBets.map((x,i)=>'<div class="roulette-bet-row"><span>'+escapeHtml(rouletteLabel(x.choice))+' · '+x.bet+' p</span><button type="button" data-remove-roulette-bet="'+i+'">Ta bort</button></div>').join(""):"Välj nummer eller speltyp och lägg till insatsen.";
   renderRouletteCoins();
-  $("casinoBet").value=String(rouletteBets.length?rouletteBets[rouletteBets.length-1].bet:10);
 }
 function setRouletteChoice(value){
   rouletteSelectedChoice=String(value);
@@ -866,7 +859,7 @@ $("rouletteBoard").innerHTML='<button type="button" class="roulette-number green
 $("rouletteBoard").addEventListener("click",e=>{const b=e.target.closest("[data-roulette-number]");if(b)addRouletteBet(b.dataset.rouletteNumber);});
 document.querySelectorAll("[data-roulette-choice]").forEach(b=>b.addEventListener("click",()=>setRouletteChoice(b.dataset.rouletteChoice)));
 $("rouletteAddBet").addEventListener("click",addRouletteBet);
-$("rouletteBetList").addEventListener("click",e=>{const b=e.target.closest("[data-remove-roulette-bet]");if(!b)return;rouletteBets.splice(Number(b.dataset.removeRouletteBet),1);renderRouletteTicket();});
+
 setRouletteChoice("red");renderRouletteTicket();
 function casinoGameName(g){return ({slots:"Slots",roulette:"Roulette",blackjack:"Blackjack",dice:"Craps"})[g]||g;}
 function renderCasinoHistory(rows){
