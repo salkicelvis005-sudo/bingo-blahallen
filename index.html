@@ -169,7 +169,6 @@ header{padding:14px}
     <button type="button" data-roulette-choice="dozen1">1:a 12 · 2:1</button><button type="button" data-roulette-choice="dozen2">2:a 12 · 2:1</button><button type="button" data-roulette-choice="dozen3">3:e 12 · 2:1</button>
   </div>
   <div class="roulette-selected" id="rouletteSelected">Valt spelval: Rött</div>
-  <button type="button" class="roulette-add" id="rouletteAddBet">＋ LÄGG TILL INSATS</button>
   <div class="roulette-total" style="margin-top:12px"><span>Total insats</span><span id="rouletteBetTotal">0 poäng</span></div>
   <p id="rouletteBudget" style="font-size:12px;color:#c5d8ce;margin:6px 0 0">Tillgängligt saldo: 0 poäng</p>
   <select id="casinoChoice" class="hidden"><option value="red">red</option></select>
@@ -836,7 +835,7 @@ function renderRouletteCoins(){
 function renderRouletteTicket(){
   const total=rouletteTotal(),balance=Number(String($("playerBalance").textContent).replace(/[^0-9.-]/g,""))||0;
   $("rouletteBetTotal").textContent=total+" poäng";
-  $("rouletteBudget").textContent="Tillgängligt saldo: "+balance+" poäng · Kvar efter insatser: "+(balance-total)+" poäng";
+  $("rouletteBudget").textContent="Tillgängligt saldo: "+balance+" poäng · Insatser redan dragna";
   renderRouletteCoins();
 }
 function setRouletteChoice(value){
@@ -844,23 +843,31 @@ function setRouletteChoice(value){
   document.querySelectorAll("[data-roulette-choice],[data-roulette-number]").forEach(b=>b.classList.toggle("chosen",(b.dataset.rouletteChoice||b.dataset.rouletteNumber)===rouletteSelectedChoice));
   $("rouletteSelected").textContent="Valt spelval: "+rouletteLabel(rouletteSelectedChoice);
 }
-function addRouletteBet(choice=rouletteSelectedChoice){
+async function addRouletteBet(choice){
+  choice=String(choice??rouletteSelectedChoice);
   const bet=Number($("casinoBet").value);
   if(!Number.isSafeInteger(bet)||bet<1||bet>5000){message($("casinoMessage"),"Ange en insats på 1–5 000 poäng.","error");return;}
-  const balance=Number(String($("playerBalance").textContent).replace(/[^0-9.-]/g,""))||0;
-  if(rouletteTotal()+bet>balance){message($("casinoMessage"),"Du har inte tillräckligt med poäng. Kupongen blir "+(rouletteTotal()+bet)+" poäng men ditt saldo är "+balance+" poäng.","error");return;}
-  const existing=rouletteBets.find(x=>x.choice===String(choice));
-  if(existing)existing.bet+=bet;else rouletteBets.push({choice:String(choice),bet});
-  setRouletteChoice(String(choice));
-  renderRouletteTicket();
-  message($("casinoMessage"),"Insatsen "+bet+" poäng lades direkt på "+rouletteLabel(choice)+".","success");
+  const btn=$("casinoPlayButton");
+  document.querySelectorAll("[data-roulette-number],[data-roulette-choice]").forEach(x=>x.disabled=true);
+  try{
+    const placed=await casinoApi("roulette_place",{choice,bet});
+    const p=placed.placed;
+    const existing=rouletteBets.find(x=>x.choice===String(choice));
+    if(existing)existing.bet+=bet;else rouletteBets.push({choice,bet});
+    $("playerBalance").textContent=Number(p.balance).toFixed(0)+" poäng";
+    setRouletteChoice(choice);
+    renderRouletteTicket();
+    message($("casinoMessage"),bet+" poäng satsade på "+rouletteLabel(choice)+". Insatsen har dragits från ditt saldo.","success");
+  }catch(err){message($("casinoMessage"),err.message,"error");}
+  finally{document.querySelectorAll("[data-roulette-number],[data-roulette-choice]").forEach(x=>x.disabled=false);}
 }
 $("rouletteBoard").innerHTML='<button type="button" class="roulette-number green" data-roulette-number="0">0</button>'+Array.from({length:12},(_,row)=>[3+row*3,2+row*3,1+row*3].map(n=>'<button type="button" class="roulette-number '+(rouletteRed.includes(n)?"red":"black")+'" data-roulette-number="'+n+'">'+n+'</button>').join("")).join("");
-$("rouletteBoard").addEventListener("click",e=>{const b=e.target.closest("[data-roulette-number]");if(b)addRouletteBet(b.dataset.rouletteNumber);});
-document.querySelectorAll("[data-roulette-choice]").forEach(b=>b.addEventListener("click",()=>setRouletteChoice(b.dataset.rouletteChoice)));
-$("rouletteAddBet").addEventListener("click",addRouletteBet);
+$("rouletteBoard").addEventListener("click",e=>{const b=e.target.closest("[data-roulette-number]");if(b)addRouletteBet(String(b.dataset.rouletteNumber));});
+document.querySelectorAll("[data-roulette-choice]").forEach(b=>b.addEventListener("click",()=>addRouletteBet(String(b.dataset.rouletteChoice))));
+$("rouletteAddBet")?.remove();
 
 setRouletteChoice("red");renderRouletteTicket();
+(async()=>{try{const state=await casinoApi("roulette_pending");const rows=state.pending||[];rouletteBets=rows.map(x=>({choice:String(x.choice),bet:Number(x.bet)}));$("playerBalance").textContent=Number(state.balance||0).toFixed(0)+" poäng";renderRouletteTicket();}catch(e){}})();
 function casinoGameName(g){return ({slots:"Slots",roulette:"Roulette",blackjack:"Blackjack",dice:"Craps"})[g]||g;}
 function renderCasinoHistory(rows){
   $("casinoHistory").innerHTML=rows.length?rows.map(r=>{
@@ -894,7 +901,7 @@ async function blackjackMove(move){
 $("casinoPlayButton").onclick=async()=>{
   let bet=Number($("casinoBet").value);
   if(selectedCasinoGame==="roulette"){
-    if(!rouletteBets.length){message($("casinoMessage"),"Lägg till minst en insats på roulettekupongen.","error");return;}
+    if(!rouletteBets.length){message($("casinoMessage"),"Tryck på minst ett nummer för att satsa först.","error");return;}
     bet=rouletteTotal();
   }else if(!Number.isSafeInteger(bet)||bet<1||bet>5000){message($("casinoMessage"),"Insatsen måste vara 1–5 000 poäng.","error");return;}
   const availablePoints=Number(String($("playerBalance").textContent).replace(/[^0-9.-]/g,""));
@@ -910,7 +917,7 @@ $("casinoPlayButton").onclick=async()=>{
       if(d.game.status==="finished")await loadCasinoHistory();
       return;
     }
-    const d=selectedCasinoGame==="roulette"?await casinoApi("roulette_multi",{bets:rouletteBets}):await casinoApi("casino_play",{game_type:selectedCasinoGame,bet,choice});
+    const d=selectedCasinoGame==="roulette"?await casinoApi("roulette_spin"):await casinoApi("casino_play",{game_type:selectedCasinoGame,bet,choice});
     const r=d.round,result=r.result||{};$("playerBalance").textContent=Number(r.balance||0).toFixed(0)+" poäng";
     let visual="";
     if(selectedCasinoGame==="slots")visual='<div class="casino-symbols">'+(result.symbols||[]).map(escapeHtml).join(" ")+'</div>';
