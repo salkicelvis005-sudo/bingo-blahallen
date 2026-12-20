@@ -481,7 +481,8 @@ $("refreshClaimsButton").onclick=loadOwnerClaims;
 $("createGameButton").onclick=async()=>{const name=$("newGameName").value.trim();const b=$("createGameButton");b.disabled=true;try{const d=await api("create_game",{name});$("newGameName").value="";message($("createGameMessage"),"Spelet "+d.game.name+" har skapats. Öppna försäljningen när du är redo.","success");await loadOwnerGames();}catch(err){message($("createGameMessage"),err.message,"error");}finally{b.disabled=false;}};
 $("setFeaturedGameButton").onclick=async()=>{const game_id=$("gamePrioritySelect").value;if(!game_id){message($("gameActionMessage"),"Välj ett spel först.","error");return;}const g=(await api("list_games")).games.find(x=>x.id===game_id);const amount=Number(g?.jackpot_pool||0);const b=$("setFeaturedGameButton");b.disabled=true;try{await api("update_game_settings",{game_id,jackpot_pool:amount,set_featured:true});message($("gameActionMessage"),"Huvudspelet har ändrats.","success");await loadOwnerGames();}catch(err){message($("gameActionMessage"),err.message,"error");}finally{b.disabled=false;}};
 $("refreshGamesButton").onclick=loadOwnerGames;
-setInterval(()=>{if(playerSessionToken)loadPlayerDashboard().catch(()=>{});if(ownerSessionToken){loadOwnerClaims();}},5000);
+let playerRefreshBusy=false;
+setInterval(async()=>{if(playerSessionToken&&!playerRefreshBusy){playerRefreshBusy=true;try{await loadPlayerDashboard();}catch(e){}finally{playerRefreshBusy=false;}}if(ownerSessionToken){loadOwnerClaims();}},1000);
 
 
 async function loadPlayers(){
