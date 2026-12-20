@@ -828,16 +828,19 @@ function setRouletteChoice(value){
   document.querySelectorAll("[data-roulette-choice],[data-roulette-number]").forEach(b=>b.classList.toggle("chosen",(b.dataset.rouletteChoice||b.dataset.rouletteNumber)===rouletteSelectedChoice));
   $("rouletteSelected").textContent="Valt spelval: "+rouletteLabel(rouletteSelectedChoice);
 }
-function addRouletteBet(){
+function addRouletteBet(choice=rouletteSelectedChoice){
   const bet=Number($("casinoBet").value);
   if(!Number.isSafeInteger(bet)||bet<1||bet>5000){message($("casinoMessage"),"Ange en insats på 1–5 000 poäng.","error");return;}
   const balance=Number(String($("playerBalance").textContent).replace(/[^0-9.-]/g,""))||0;
   if(rouletteTotal()+bet>balance){message($("casinoMessage"),"Du har inte tillräckligt med poäng. Kupongen blir "+(rouletteTotal()+bet)+" poäng men ditt saldo är "+balance+" poäng.","error");return;}
-  rouletteBets.push({choice:rouletteSelectedChoice,bet});
-  renderRouletteTicket();message($("casinoMessage"),"Insatsen lades till på kupongen.","success");
+  const existing=rouletteBets.find(x=>x.choice===String(choice));
+  if(existing)existing.bet+=bet;else rouletteBets.push({choice:String(choice),bet});
+  setRouletteChoice(String(choice));
+  renderRouletteTicket();
+  message($("casinoMessage"),"Insatsen "+bet+" poäng lades direkt på "+rouletteLabel(choice)+".","success");
 }
 $("rouletteBoard").innerHTML='<button type="button" class="roulette-number green" data-roulette-number="0">0</button>'+Array.from({length:12},(_,row)=>[3+row*3,2+row*3,1+row*3].map(n=>'<button type="button" class="roulette-number '+(rouletteRed.includes(n)?"red":"black")+'" data-roulette-number="'+n+'">'+n+'</button>').join("")).join("");
-$("rouletteBoard").addEventListener("click",e=>{const b=e.target.closest("[data-roulette-number]");if(b)setRouletteChoice(b.dataset.rouletteNumber);});
+$("rouletteBoard").addEventListener("click",e=>{const b=e.target.closest("[data-roulette-number]");if(b)addRouletteBet(b.dataset.rouletteNumber);});
 document.querySelectorAll("[data-roulette-choice]").forEach(b=>b.addEventListener("click",()=>setRouletteChoice(b.dataset.rouletteChoice)));
 $("rouletteAddBet").addEventListener("click",addRouletteBet);
 $("rouletteBetList").addEventListener("click",e=>{const b=e.target.closest("[data-remove-roulette-bet]");if(!b)return;rouletteBets.splice(Number(b.dataset.removeRouletteBet),1);renderRouletteTicket();});
