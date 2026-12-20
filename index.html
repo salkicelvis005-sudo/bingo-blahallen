@@ -364,12 +364,28 @@ async function loadPlayerDashboard(){
   const currentGame=(data.games||[]).find(x=>x.id===gameId);
   if(currentGame?.show_next_game&&nextGame){$("playerNextGame").classList.remove("hidden");$("playerNextGame").textContent="Nästa spel: "+nextGame.name+" · Förberedelse";}else{$("playerNextGame").classList.add("hidden");$("playerNextGame").textContent="";}
   const selectedGame=(data.games||[]).find(g=>g.id===gameId);
+  let pauseNotice=document.getElementById("playerBingoPauseNotice");
+  if(!pauseNotice){pauseNotice=document.createElement("div");pauseNotice.id="playerBingoPauseNotice";pauseNotice.className="notice";$("playerLastDraw").parentNode.insertBefore(pauseNotice,$("playerDraws"));}
+  pauseNotice.style.display=selectedGame?.bingo_paused?"block":"none";
+  pauseNotice.textContent=selectedGame?.bingo_paused?"⏸ Spelet är pausat. Ägaren kontrollerar en BINGO-anmälan.":"";
   renderPlayerPrizeRules(data,gameId);
   $("buyCardButton").disabled=!selectedGame?.sales_open || !availableTickets.length;
   $("playerTicketSelect").disabled=!selectedGame?.sales_open || !availableTickets.length;
   const activeGame=gameId || (data.games||[])[0]?.id;
   const drawn=(data.draws||[]).filter(d=>d.game_id===activeGame).sort((a,b)=>a.draw_order-b.draw_order);
   $("playerLastDraw").textContent=drawn.length?bingoCall(drawn[drawn.length-1].draw_number):"—";
+  const latestDraw=drawn[drawn.length-1];
+  if(latestDraw){
+    const spokenKey=activeGame+":"+latestDraw.draw_order;
+    if(window.lastSpokenBingoDraw===undefined){window.lastSpokenBingoDraw=spokenKey;}
+    else if(window.lastSpokenBingoDraw!==spokenKey){
+      window.lastSpokenBingoDraw=spokenKey;
+      if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
+        const utterance=new SpeechSynthesisUtterance(bingoSpoken(latestDraw.draw_number));
+        utterance.lang="sv-SE";utterance.rate=0.88;window.speechSynthesis.cancel();window.speechSynthesis.speak(utterance);
+      }
+    }
+  }
   $("playerDraws").innerHTML=drawn.length?drawn.map(d=>'<span style="display:inline-flex;background:#16834b;color:white;border-radius:20px;padding:7px 10px;margin:3px;font-weight:700">'+bingoCall(d.draw_number)+'</span>').join(""):"Inga nummer dragna ännu.";
   // Visa brickor för spelet som pågår eller där försäljningen fortfarande är öppen. Dölj avslutade och stängda förberedda spel.
   const activeGameIds=new Set((data.games||[]).filter(g=>g.status==="running"||g.sales_open===true).map(g=>g.id));
@@ -534,6 +550,7 @@ Spara saldoändring
 `).join("");
 }
 
+function bingoSpoken(n){n=Number(n);const l=n<=15?"Bertil":n<=30?"Ivar":n<=45?"Niklas":n<=60?"Gustav":"Olof";return l+" "+n;}
 function bingoCall(n){n=Number(n);const l=n<=15?'B':n<=30?'I':n<=45?'N':n<=60?'G':n<=75?'O':'';return l+' '+n;}
 function escapeHtml(s){
 return String(s).replace(/[&<>"']/g,c=>({
