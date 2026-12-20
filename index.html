@@ -95,6 +95,12 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:13px}
 .panel{padding:16px}
 header{padding:14px}
 }
+.video-poker-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.video-poker-card{min-width:0;min-height:108px;padding:8px 3px;border-radius:9px;background:#fff;color:#15243a;border:2px solid #d6dce5;display:flex;flex-direction:column;justify-content:space-between;align-items:center;font-weight:800}
+.video-poker-card.red-suit{color:#c3263c}
+.video-poker-card.held{border:3px solid #f5cf55;transform:translateY(-5px);box-shadow:0 0 0 2px #f5cf5544}
+.video-poker-card .rank{font-size:18px;line-height:1}.video-poker-card .suit{font-size:29px;line-height:1.2}.video-poker-card small{font-size:10px;color:#516078}
+@media(max-width:420px){.video-poker-card{min-height:90px}.video-poker-card .rank{font-size:15px}.video-poker-card .suit{font-size:23px}}
 </style>
 </head>
 <body>
@@ -156,7 +162,7 @@ header{padding:14px}
     <button type="button" class="casino-game selected" data-casino-game="slots"><b>🎰</b>Slots</button>
     <button type="button" class="casino-game" data-casino-game="roulette"><b>🎡</b>Roulette</button>
     <button type="button" class="casino-game" data-casino-game="blackjack"><b>🂡</b>Blackjack</button>
-    <button type="button" class="casino-game" data-casino-game="dice"><b>🎲</b>Tärningar</button>
+    <button type="button" class="casino-game" data-casino-game="video_poker"><b>🃏</b>Video Poker</button>
   </div>
   <div class="casino-controls">
     <label>Insats i poäng<input id="casinoBet" type="number" min="1" max="5000" step="1" value="10"></label>
@@ -184,7 +190,26 @@ header{padding:14px}
     <div class="casino-history-row"><span>7️⃣7️⃣7️⃣ Sjuor</span><strong>25× insatsen</strong></div>
     <p class="muted" style="font-size:12px;margin:8px 0 0">Två lika eller olika symboler ger ingen vinst. Utbetalningen inkluderar insatsen.</p>
   </div>
-  <div id="casinoDiceChoice" class="hidden" style="margin-top:10px;background:#071a38;border:1px solid #45648e;border-radius:10px;padding:12px"><strong>🎲 Craps – Pass Line</strong><p class="muted" style="margin:5px 0">Vinst på 7 eller 11 direkt. 2, 3 och 12 förlorar. Annars blir summan din POINT – träffa den igen före 7 för att vinna.</p></div>
+
+  <div id="videoPokerPanel" class="hidden" style="margin-top:12px;background:linear-gradient(145deg,#07543e,#073629);border:1px solid #62ad83;border-radius:14px;padding:14px">
+    <strong style="color:#ffe7a4">🃏 VIDEO POKER · JACKS OR BETTER</strong>
+    <p class="muted" style="font-size:12px;margin:5px 0 12px">Dela ut fem kort. Tryck på korten du vill behålla och byt resten.</p>
+    <div id="videoPokerCards" class="video-poker-cards"></div>
+    <p id="videoPokerHint" class="muted" style="font-size:12px;margin:8px 0">Starta spelet för att få fem kort.</p>
+    <div style="background:#071a38;border-radius:9px;padding:10px;margin-top:10px">
+      <strong>Vinsttabell · Jacks or Better</strong>
+      <div class="casino-history-row"><span>Royal Flush</span><strong>250×</strong></div>
+      <div class="casino-history-row"><span>Straight Flush</span><strong>50×</strong></div>
+      <div class="casino-history-row"><span>Four of a Kind</span><strong>25×</strong></div>
+      <div class="casino-history-row"><span>Full House</span><strong>9×</strong></div>
+      <div class="casino-history-row"><span>Flush</span><strong>6×</strong></div>
+      <div class="casino-history-row"><span>Straight</span><strong>4×</strong></div>
+      <div class="casino-history-row"><span>Three of a Kind</span><strong>3×</strong></div>
+      <div class="casino-history-row"><span>Two Pair</span><strong>2×</strong></div>
+      <div class="casino-history-row"><span>Pair Jacks or Better</span><strong>1×</strong></div>
+      <p class="muted" style="font-size:11px;margin:7px 0 0">Utbetalningen inkluderar insatsen. Virtuella poäng utan kontantvärde.</p>
+    </div>
+  </div>
   <button class="primary" id="casinoPlayButton" style="width:100%;margin-top:12px;font-size:16px">▶ SPELA NU</button>
   <div class="casino-result" id="casinoResult"><strong>Välkommen till Casino Blåhallen!</strong><p class="muted">Välj spel och insats. Resultatet avgörs av servern.</p></div>
   <div class="stat" style="margin-top:12px"><h3>Senaste casinospel</h3><div id="casinoHistory" class="muted">Din spelhistorik visas här.</div></div>
@@ -803,12 +828,17 @@ let blackjackSessionId=null;
 function updateCasinoControls(){
   $("rouletteBoardWrap").classList.toggle("hidden",selectedCasinoGame!=="roulette");
   $("slotsPaytable").classList.toggle("hidden",selectedCasinoGame!=="slots");
-  $("casinoDiceChoice").classList.toggle("hidden",selectedCasinoGame!=="dice");
+  $("videoPokerPanel").classList.toggle("hidden",selectedCasinoGame!=="video_poker");
   document.querySelectorAll("[data-casino-game]").forEach(b=>b.classList.toggle("selected",b.dataset.casinoGame===selectedCasinoGame));
-  const names={slots:"🎰 SNURRA HJULEN",roulette:"🎡 SNURRA RULETTEN",blackjack:"🂡 STARTA BLACKJACK",dice:"🎲 KASTA TÄRNINGAR"};
-  $("casinoPlayButton").textContent=names[selectedCasinoGame];
+  const names={slots:"🎰 SNURRA HJULEN",roulette:"🎡 SNURRA RULETTEN",blackjack:"🂡 STARTA BLACKJACK",video_poker:videoPokerSessionId?"🃏 BYT KORT":"🃏 DEALA KORT"};
+  $("casinoPlayButton").textContent=names[selectedCasinoGame]||"SPELA";
 }
 document.querySelectorAll("[data-casino-game]").forEach(b=>b.addEventListener("click",()=>{selectedCasinoGame=b.dataset.casinoGame;blackjackSessionId=null;updateCasinoControls();$("casinoMessage").className="message";}));
+let videoPokerSessionId=null,videoPokerCards=[],videoPokerHolds=[];
+const vpSuits=["♠","♥","♦","♣"],vpRanks=["2","3","4","5","6","7","8","9","10","J","Q","K","A"];
+function vpCardHtml(card,index){const rank=vpRanks[card%13],suit=vpSuits[Math.floor(card/13)],red=suit==="♥"||suit==="♦",held=videoPokerHolds.includes(index);return '<button type="button" class="video-poker-card '+(red?'red-suit ':'')+(held?'held':'')+'" data-vp-card="'+index+'" '+(!videoPokerSessionId?'disabled':'')+'><span class="rank">'+rank+'</span><span class="suit">'+suit+'</span><small>'+(held?'HÅLLS':'TRYCK FÖR HÅLL')+'</small></button>';}
+function renderVideoPoker(){$("videoPokerCards").innerHTML=videoPokerCards.map((c,i)=>vpCardHtml(c,i)).join("");$("videoPokerHint").textContent=videoPokerSessionId?"Markera korten du vill behålla. Tryck sedan BYT KORT.":"Starta spelet för att få fem kort.";}
+$("videoPokerCards").addEventListener("click",e=>{const card=e.target.closest("[data-vp-card]");if(!card||!videoPokerSessionId)return;const i=Number(card.dataset.vpCard);videoPokerHolds=videoPokerHolds.includes(i)?videoPokerHolds.filter(x=>x!==i):[...videoPokerHolds,i];renderVideoPoker();});
 const rouletteRed=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
 const rouletteNames={red:"Rött",black:"Svart",even:"Jämnt",odd:"Udda",low:"Lågt 1–18",high:"Högt 19–36",dozen1:"Första dussinet",dozen2:"Andra dussinet",dozen3:"Tredje dussinet"};
 let rouletteSelectedChoice="red";
@@ -868,7 +898,7 @@ $("rouletteAddBet")?.remove();
 
 setRouletteChoice("red");renderRouletteTicket();
 (async()=>{try{const state=await casinoApi("roulette_pending");const rows=state.pending||[];rouletteBets=[];rows.forEach(x=>{const choice=String(x.choice),bet=Number(x.bet),existing=rouletteBets.find(y=>y.choice===choice);if(existing)existing.bet+=bet;else rouletteBets.push({choice,bet});});$("playerBalance").textContent=Number(state.balance||0).toFixed(0)+" poäng";renderRouletteTicket();}catch(e){}})();
-function casinoGameName(g){return ({slots:"Slots",roulette:"Roulette",blackjack:"Blackjack",dice:"Craps"})[g]||g;}
+function casinoGameName(g){return ({slots:"Slots",roulette:"Roulette",blackjack:"Blackjack",video_poker:"Video Poker"})[g]||g;}
 function renderCasinoHistory(rows){
   rows=rows.slice(0,5);
   $("casinoHistory").innerHTML=rows.length?rows.map(r=>{
@@ -919,6 +949,19 @@ $("casinoPlayButton").onclick=async()=>{
   let choice=null;
   const btn=$("casinoPlayButton");btn.disabled=true;btn.textContent="Spelet pågår...";
   try{
+    if(selectedCasinoGame==="video_poker"){
+      if(!videoPokerSessionId){
+        const d=await casinoApi("video_poker_start",{bet});videoPokerSessionId=d.game.session_id;videoPokerCards=d.game.cards||[];videoPokerHolds=[];
+        $("playerBalance").textContent=Number(d.game.balance||0)+" poäng";renderVideoPoker();
+        $("casinoResult").innerHTML="<h3>🃏 Fem kort utdelade!</h3><p class='muted'>Välj vilka kort du vill behålla.</p>";
+        message($("casinoMessage"),"Insatsen har dragits. Välj kort att behålla.","success");
+      }else{
+        const d=await casinoApi("video_poker_draw",{session_id:videoPokerSessionId,holds:videoPokerHolds});const g=d.game;
+        videoPokerSessionId=null;videoPokerCards=g.cards||[];videoPokerHolds=[];$("playerBalance").textContent=Number(g.balance||0)+" poäng";renderVideoPoker();
+        $("casinoResult").innerHTML='<h3>'+escapeHtml(g.hand)+'</h3><p>Utbetalning: '+Number(g.payout)+' poäng ('+Number(g.multiplier)+'×)</p><p class="muted">Nytt saldo: '+Number(g.balance)+' poäng</p>';
+        message($("casinoMessage"),"Video Poker-rundan är klar.","success");await loadCasinoHistory();
+      }return;
+    }
     if(selectedCasinoGame==="blackjack"){
       const d=await casinoApi("blackjack_start",{bet});showBlackjackGame(d.game);
       if(d.game.status==="finished")await loadCasinoHistory();
