@@ -101,6 +101,112 @@ header{padding:14px}
 .video-poker-card.held{border:3px solid #f5cf55;transform:translateY(-5px);box-shadow:0 0 0 2px #f5cf5544}
 .video-poker-card .rank{font-size:18px;line-height:1}.video-poker-card .suit{font-size:29px;line-height:1.2}.video-poker-card small{font-size:10px;color:#516078}
 @media(max-width:420px){.video-poker-card{min-height:90px}.video-poker-card .rank{font-size:15px}.video-poker-card .suit{font-size:23px}}
+
+/* CASINO BLÅHALLEN · 3D PLAYER EXPERIENCE */
+#casinoSection{
+ position:relative;isolation:isolate;overflow:hidden;
+ background:
+ radial-gradient(ellipse at 12% 0%,rgba(44,139,255,.30),transparent 38%),
+ radial-gradient(ellipse at 90% 100%,rgba(25,210,177,.16),transparent 42%),
+ linear-gradient(145deg,#07152f 0%,#102d58 48%,#07172f 100%);
+ border:1px solid rgba(133,190,255,.58);border-radius:24px;
+ padding:clamp(14px,3vw,24px);
+ box-shadow:0 24px 55px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.16),inset 0 -12px 30px rgba(0,0,0,.22);
+}
+#casinoSection:before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.24;
+ background:repeating-linear-gradient(125deg,transparent 0 22px,rgba(255,255,255,.035) 23px 24px);
+}
+#casinoSection .casino-head{position:relative;padding:5px 2px 15px;border-bottom:1px solid rgba(160,205,255,.18)}
+#casinoSection .casino-title{
+ font-size:clamp(23px,5vw,31px);font-weight:950;letter-spacing:.035em;
+ background:linear-gradient(180deg,#fff 8%,#b8d9ff 48%,#5f9fe9 100%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 3px 0 #09234b) drop-shadow(0 7px 10px #0009);
+}
+#casinoSection .pill{border:1px solid #6be0b3;background:linear-gradient(180deg,#176c56,#0a3e38);box-shadow:0 4px 12px #0005;color:#d8fff0;font-weight:900;letter-spacing:.04em}
+#casinoSection .casino-games{gap:12px;margin:18px 0}
+#casinoSection .casino-game{
+ position:relative;overflow:hidden;min-height:108px;border-radius:17px;
+ background:linear-gradient(150deg,#244b7e 0%,#102d55 52%,#091d3a 100%);
+ border:1px solid rgba(145,194,255,.58);color:#eaf4ff;
+ box-shadow:0 8px 0 #06152b,0 13px 22px #0007,inset 0 1px 0 #ffffff35,inset 0 -9px 16px #0003;
+ transform:translateY(0);transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
+}
+#casinoSection .casino-game:before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(135deg,#ffffff22,transparent 38%,transparent 68%,#5aa5ff16);
+}
+#casinoSection .casino-game b{font-size:34px;filter:drop-shadow(0 5px 4px #0008);transform:translateZ(18px)}
+#casinoSection .casino-game.selected{
+ background:linear-gradient(150deg,#368cff 0%,#145bd0 48%,#07327f 100%);
+ border:1px solid #c1e0ff;box-shadow:0 8px 0 #06245d,0 0 0 2px #65b1ff66,0 15px 28px #0008,inset 0 1px 0 #ffffff75;
+}
+#casinoSection .casino-game:active{transform:translateY(6px);box-shadow:0 2px 0 #06152b,0 5px 12px #0006}
+#casinoSection .casino-controls>label{font-weight:800;color:#dcecff}
+#casinoSection .casino-controls input{
+ background:linear-gradient(180deg,#06152d,#0c2445);border:1px solid #6695ce;
+ box-shadow:inset 0 5px 12px #0007,0 3px 0 #06152b;color:#fff;font-size:19px;font-weight:800;
+}
+#casinoSection button.primary,#casinoSection #casinoPlayButton{
+ border:1px solid #8cc4ff;background:linear-gradient(180deg,#55a5ff 0%,#1767e5 48%,#0844a9 100%);
+ color:white;border-radius:15px;font-weight:950;letter-spacing:.025em;
+ box-shadow:0 7px 0 #062b70,0 13px 22px #0007,inset 0 1px 0 #ffffff70;
+ text-shadow:0 2px 3px #00275f;transition:transform .16s ease,filter .16s ease;
+}
+#casinoSection button.primary:active,#casinoSection #casinoPlayButton:active{transform:translateY(5px);box-shadow:0 2px 0 #062b70,0 5px 10px #0006}
+#casinoSection .casino-result{
+ position:relative;overflow:hidden;min-height:94px;margin-top:17px;padding:20px 14px;
+ border:1px solid #78b6ff;border-radius:18px;
+ background:radial-gradient(ellipse at 50% 0%,#1d4d83 0%,#0a1e3d 72%);
+ box-shadow:inset 0 1px 0 #ffffff25,0 10px 24px #0005;
+}
+#casinoSection .casino-symbols{font-size:clamp(40px,9vw,58px);letter-spacing:clamp(7px,2vw,15px);filter:drop-shadow(0 8px 5px #0008);animation:casinoSymbolFloat 2.8s ease-in-out infinite}
+#casinoSection #slotsPaytable,#casinoSection .video-poker-paytable{
+ background:linear-gradient(145deg,#0d2548,#06152d)!important;border:1px solid #527eaf!important;
+ box-shadow:inset 0 1px 0 #ffffff19,0 8px 20px #0004;
+}
+#casinoSection .roulette-panel{
+ background:radial-gradient(ellipse at 50% 0%,#12644f,#062c29 72%);
+ border:1px solid #70d6a5;box-shadow:inset 0 1px 0 #ffffff2a,0 12px 24px #0006;
+}
+#casinoSection .roulette-wheel{
+ width:78px;height:78px;border:5px solid #d8b65b;
+ box-shadow:0 0 0 4px #513e1b,0 8px 18px #0009,inset 0 0 0 4px #f4d77e;
+ background:conic-gradient(#c9a34b 0 10deg,#101820 10deg 20deg,#b51f32 20deg 30deg,#101820 30deg 40deg,#b51f32 40deg 50deg,#101820 50deg 60deg,#b51f32 60deg 70deg,#101820 70deg 80deg,#b51f32 80deg 90deg,#101820 90deg 100deg,#b51f32 100deg 110deg,#101820 110deg 120deg,#b51f32 120deg 130deg,#101820 130deg 140deg,#b51f32 140deg 150deg,#101820 150deg 160deg,#b51f32 160deg 170deg,#101820 170deg 180deg,#b51f32 180deg 190deg,#101820 190deg 200deg,#b51f32 200deg 210deg,#101820 210deg 220deg,#b51f32 220deg 230deg,#101820 230deg 240deg,#b51f32 240deg 250deg,#101820 250deg 260deg,#b51f32 260deg 270deg,#101820 270deg 280deg,#b51f32 280deg 290deg,#101820 290deg 300deg,#b51f32 300deg 310deg,#101820 310deg 320deg,#b51f32 320deg 330deg,#101820 330deg 340deg,#b51f32 340deg 350deg,#101820 350deg 360deg);
+}
+#casinoSection .roulette-board button,#casinoSection .roulette-outside button{
+ border-radius:9px;border:1px solid #d8bd76;box-shadow:0 4px 0 #061b19,0 6px 10px #0005,inset 0 1px 0 #ffffff30;
+ transition:transform .14s ease,filter .14s ease;
+}
+#casinoSection .roulette-board button:active,#casinoSection .roulette-outside button:active{transform:translateY(3px);box-shadow:0 1px 0 #061b19}
+#casinoSection .video-poker-card{
+ min-height:125px;border-radius:12px;border:2px solid #e6edf7;
+ box-shadow:0 7px 0 #06152b,0 11px 16px #0007,inset 0 1px 0 #fff;
+ transition:transform .18s ease,box-shadow .18s ease;
+}
+#casinoSection .video-poker-card.held{transform:translateY(-8px) rotateX(5deg);box-shadow:0 10px 0 #80621c,0 14px 20px #0008,0 0 0 2px #f8d96b}
+#casinoSection #videoPokerPanel{
+ background:radial-gradient(ellipse at 50% 0%,#14775b,#06372d 76%)!important;
+ box-shadow:inset 0 1px 0 #ffffff35,0 12px 24px #0006;
+}
+#casinoSection .casino-history-row{border-bottom-color:#ffffff20}
+#casinoSection .casino-history-row strong{color:#f7d985}
+#casinoSection .roulette-ticket{box-shadow:inset 0 1px 0 #ffffff20,0 8px 18px #0004}
+@keyframes casinoSymbolFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media(hover:hover){
+ #casinoSection .casino-game:hover{transform:translateY(-4px);filter:brightness(1.13);box-shadow:0 12px 0 #06152b,0 19px 28px #0008,inset 0 1px 0 #ffffff55}
+ #casinoSection button.primary:hover,#casinoSection #casinoPlayButton:hover{filter:brightness(1.12)}
+}
+@media(max-width:650px){
+ #casinoSection{border-radius:18px;padding:14px}
+ #casinoSection .casino-game{min-height:94px}
+ #casinoSection .video-poker-card{min-height:96px}
+}
+@media(prefers-reduced-motion:reduce){
+ #casinoSection *,#casinoSection *:before{animation:none!important;transition:none!important}
+}
+
 </style>
 </head>
 <body>
