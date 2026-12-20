@@ -873,7 +873,7 @@ async function blackjackMove(move){
   catch(e){btns.forEach(b=>b.disabled=false);message($("casinoMessage"),e.message,"error");}
 }
 $("casinoPlayButton").onclick=async()=>{
-  const bet=Number($("casinoBet").value);
+  let bet=Number($("casinoBet").value);
   if(selectedCasinoGame==="roulette"){
     if(!rouletteBets.length){message($("casinoMessage"),"Lägg till minst en insats på roulettekupongen.","error");return;}
     bet=rouletteTotal();
