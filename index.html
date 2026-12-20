@@ -72,6 +72,11 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:13px}
 .roulette-wheel span{background:#10231c;border:2px solid #d5b45d;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px}
 @keyframes wheelGlow{from{box-shadow:0 0 0 3px #183f36,0 0 8px #d5b45d44}to{box-shadow:0 0 0 3px #183f36,0 0 18px #d5b45d99}}
 .roulette-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.roulette-number,.roulette-outside button{position:relative;overflow:visible}
+.roulette-chip{position:absolute;top:-9px;right:-5px;z-index:3;min-width:27px;height:27px;padding:0 4px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#fff4bd 0 12%,#e8c65c 14% 48%,#a56a17 52% 100%);border:2px dashed #fff2bd;color:#34220b;font-size:10px;font-weight:1000;line-height:1;box-shadow:0 2px 5px #0009,0 0 0 2px #8e641e}
+.roulette-number.has-chip,.roulette-outside button.has-chip{box-shadow:inset 0 0 0 2px #ffe08a,0 0 0 1px #ffe08a}
+.roulette-chip-stack{position:absolute;top:-8px;right:-7px;z-index:4;display:flex;align-items:center;gap:2px}
+.roulette-chip-stack .roulette-chip{position:static}
 .roulette-number{border:1px solid #c5a45a;border-radius:5px;color:#fff;min-height:43px;font-weight:800;padding:7px 2px}
 .roulette-number.red{background:#bd2637}.roulette-number.black{background:#171d25}.roulette-number.green{background:#13834d;grid-column:1/-1}
 .roulette-number.chosen,.roulette-outside button.chosen{outline:3px solid #ffd45c;outline-offset:1px;filter:brightness(1.25)}
@@ -815,12 +820,30 @@ let rouletteSelectedChoice="red";
 let rouletteBets=[];
 function rouletteLabel(v){return rouletteNames[v]||("Nummer "+v);}
 function rouletteTotal(){return rouletteBets.reduce((n,x)=>n+x.bet,0);}
+function renderRouletteCoins(){
+  document.querySelectorAll("[data-roulette-number],[data-roulette-choice]").forEach(button=>{
+    const choice=button.dataset.rouletteNumber??button.dataset.rouletteChoice;
+    const existing=rouletteBets.find(item=>item.choice===String(choice));
+    button.querySelector(".roulette-chip-stack")?.remove();
+    button.classList.toggle("has-chip",!!existing);
+    if(!existing)return;
+    const stack=document.createElement("span");
+    stack.className="roulette-chip-stack";
+    const coin=document.createElement("span");
+    coin.className="roulette-chip";
+    coin.textContent=String(existing.bet);
+    coin.title="Insats: "+existing.bet+" poäng";
+    stack.appendChild(coin);
+    button.appendChild(stack);
+  });
+}
 function renderRouletteTicket(){
   const total=rouletteTotal(),balance=Number(String($("playerBalance").textContent).replace(/[^0-9.-]/g,""))||0;
   $("rouletteBetCount").textContent=rouletteBets.length+" insatser";
   $("rouletteBetTotal").textContent=total+" poäng";
   $("rouletteBudget").textContent="Tillgängligt saldo: "+balance+" poäng · Kvar efter insatser: "+(balance-total)+" poäng";
   $("rouletteBetList").innerHTML=rouletteBets.length?rouletteBets.map((x,i)=>'<div class="roulette-bet-row"><span>'+escapeHtml(rouletteLabel(x.choice))+' · '+x.bet+' p</span><button type="button" data-remove-roulette-bet="'+i+'">Ta bort</button></div>').join(""):"Välj nummer eller speltyp och lägg till insatsen.";
+  renderRouletteCoins();
   $("casinoBet").value=String(rouletteBets.length?rouletteBets[rouletteBets.length-1].bet:10);
 }
 function setRouletteChoice(value){
