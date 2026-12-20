@@ -49,6 +49,19 @@ label{font-size:14px;color:#c8d9f2}
 .toolbar input{max-width:300px;margin:0}
 .hidden{display:none!important}
 footer{text-align:center;color:var(--muted);padding:25px;font-size:13px}
+.casino-wrap{margin:18px 0;background:linear-gradient(145deg,#07152d,#153d75);border:1px solid #4b8cff66;border-radius:18px;padding:18px;box-shadow:0 12px 30px #0005}
+.casino-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.casino-title{font-size:23px;margin:0;color:#d9eaff}
+.casino-games{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:15px 0}
+.casino-game{background:#102b54;border:1px solid #4777b9;color:#dceaff;padding:13px 8px;min-height:82px}
+.casino-game.selected{background:linear-gradient(135deg,#1768e8,#073d9b);border-color:#9ac4ff;box-shadow:0 0 0 2px #4c96ff55}
+.casino-game b{display:block;font-size:23px;margin-bottom:5px}
+.casino-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+.casino-controls input,.casino-controls select{width:100%;margin:6px 0 0;padding:12px;border-radius:9px;background:#071a38;color:white;border:1px solid #45648e}
+.casino-result{background:#071a38;border:1px solid #4c82c7;border-radius:14px;padding:16px;margin-top:12px;min-height:70px;text-align:center}
+.casino-symbols{font-size:36px;letter-spacing:8px;margin:8px 0}
+.casino-history-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #ffffff18;font-size:13px}
+@media(max-width:650px){.casino-games{grid-template-columns:repeat(2,minmax(0,1fr))}.casino-controls{grid-template-columns:1fr}}
 @media(max-width:650px){
 .grid{grid-template-columns:1fr}
 .player{grid-template-columns:1fr}
@@ -110,6 +123,26 @@ header{padding:14px}
 <button class="secondary" id="playerLogoutButton">Logga ut</button>
 </div>
 <div class="stat"><h3>Ditt saldo</h3><div><strong id="playerBalance">0 poäng</strong></div><p class="muted">Dina poäng är virtuella spelpoäng och har inget kontantvärde.</p></div>
+
+<div class="casino-wrap" id="casinoSection">
+  <div class="casino-head"><div><h2 class="casino-title">🎰 CASINO BLÅHALLEN</h2><p class="muted" style="margin:5px 0">Spela med samma poäng som i bingot.</p></div><span class="pill">BARA VIRTUELLA POÄNG</span></div>
+  <div class="casino-games">
+    <button type="button" class="casino-game selected" data-casino-game="slots"><b>🎰</b>Slots</button>
+    <button type="button" class="casino-game" data-casino-game="roulette"><b>🎡</b>Roulette</button>
+    <button type="button" class="casino-game" data-casino-game="blackjack"><b>🂡</b>Blackjack</button>
+    <button type="button" class="casino-game" data-casino-game="dice"><b>🎲</b>Tärningar</button>
+  </div>
+  <div class="casino-controls">
+    <label>Insats i poäng<input id="casinoBet" type="number" min="1" max="5000" step="1" value="10"></label>
+    <label id="casinoChoiceWrap" class="hidden">Ditt val<select id="casinoChoice"><option value="red">Rött</option><option value="black">Svart</option><option value="0">Nummer 0</option><option value="1">Nummer 1</option><option value="2">Nummer 2</option><option value="3">Nummer 3</option><option value="4">Nummer 4</option><option value="5">Nummer 5</option><option value="6">Nummer 6</option><option value="7">Nummer 7</option><option value="8">Nummer 8</option><option value="9">Nummer 9</option><option value="10">Nummer 10</option><option value="11">Nummer 11</option><option value="12">Nummer 12</option><option value="13">Nummer 13</option><option value="14">Nummer 14</option><option value="15">Nummer 15</option><option value="16">Nummer 16</option><option value="17">Nummer 17</option><option value="18">Nummer 18</option><option value="19">Nummer 19</option><option value="20">Nummer 20</option><option value="21">Nummer 21</option><option value="22">Nummer 22</option><option value="23">Nummer 23</option><option value="24">Nummer 24</option><option value="25">Nummer 25</option><option value="26">Nummer 26</option><option value="27">Nummer 27</option><option value="28">Nummer 28</option><option value="29">Nummer 29</option><option value="30">Nummer 30</option><option value="31">Nummer 31</option><option value="32">Nummer 32</option><option value="33">Nummer 33</option><option value="34">Nummer 34</option><option value="35">Nummer 35</option><option value="36">Nummer 36</option></select></label>
+  </div>
+  <div id="casinoDiceChoice" class="hidden" style="margin-top:10px"><label>Välj resultat<select id="casinoDiceSelect" style="width:100%;padding:12px;margin-top:6px;background:#071a38;color:white;border:1px solid #45648e;border-radius:9px"><option value="low">Låg – 2 till 6</option><option value="high">Hög – 8 till 12</option></select></label></div>
+  <button class="primary" id="casinoPlayButton" style="width:100%;margin-top:12px;font-size:16px">▶ SPela nu</button>
+  <div class="casino-result" id="casinoResult"><strong>Välkommen till Casino Blåhallen!</strong><p class="muted">Välj spel och insats. Resultatet avgörs av servern.</p></div>
+  <div class="stat" style="margin-top:12px"><h3>Senaste casinospel</h3><div id="casinoHistory" class="muted">Din spelhistorik visas här.</div></div>
+  <p class="muted" style="font-size:12px">Poäng har inget kontantvärde. Inga insättningar, uttag eller kontantvinster.</p>
+  <div id="casinoMessage" class="message"></div>
+</div>
 <div class="stat">
 <h3>Köp bingobricka</h3>
 <label for="playerGameSelect">Välj spel</label>
@@ -260,6 +293,7 @@ $("playerPanel").classList.add("active");
 $("playerWelcome").textContent="Hej, "+data.player.display_name+"!";
 $("playerBalance").textContent=Number(data.player.balance||0).toFixed(0)+" poäng";
 await loadPlayerDashboard();
+await loadCasinoHistory();
 }catch(err){message($("playerLoginMessage"),err.message,"error");}
 finally{b.disabled=false;b.textContent="Logga in som spelare";}
 });
@@ -703,6 +737,48 @@ b.disabled=false;
 $("refreshButton").onclick=loadPlayers;
 $("playerSearch").addEventListener("input",renderPlayers);
 
+
+let selectedCasinoGame="slots";
+function updateCasinoControls(){
+  $("casinoChoiceWrap").classList.toggle("hidden",selectedCasinoGame!=="roulette");
+  $("casinoDiceChoice").classList.toggle("hidden",selectedCasinoGame!=="dice");
+  document.querySelectorAll("[data-casino-game]").forEach(b=>b.classList.toggle("selected",b.dataset.casinoGame===selectedCasinoGame));
+  const names={slots:"🎰 SNURRA HJULEN",roulette:"🎡 SPela roulette",blackjack:"🂡 SPELA BLACKJACK",dice:"🎲 KASTA TÄRNINGAR"};
+  $("casinoPlayButton").textContent=names[selectedCasinoGame];
+}
+document.querySelectorAll("[data-casino-game]").forEach(b=>b.addEventListener("click",()=>{selectedCasinoGame=b.dataset.casinoGame;updateCasinoControls();$("casinoMessage").className="message";}));
+function casinoGameName(g){return ({slots:"Slots",roulette:"Roulette",blackjack:"Blackjack",dice:"Tärningar"})[g]||g;}
+function renderCasinoHistory(rows){
+  $("casinoHistory").innerHTML=rows.length?rows.map(r=>'<div class="casino-history-row"><span>'+escapeHtml(casinoGameName(r.game_type))+' · Insats '+Number(r.bet)+' p</span><strong style="color:'+(Number(r.payout)>=Number(r.bet)?'#83e7ad':'#ffb4b4')+'">'+(Number(r.payout)>0?'+'+(Number(r.payout)-Number(r.bet)):'−'+Number(r.bet))+' p</strong></div>').join(""):"Inga casinospel ännu.";
+}
+async function loadCasinoHistory(){
+  if(!playerSessionToken)return;
+  try{const d=await api("casino_history");$("playerBalance").textContent=Number(d.balance||0).toFixed(0)+" poäng";renderCasinoHistory(d.rounds||[]);}catch(e){$("casinoHistory").textContent=e.message;}
+}
+$("casinoPlayButton").onclick=async()=>{
+  const bet=Number($("casinoBet").value);
+  if(!Number.isSafeInteger(bet)||bet<1||bet>5000){message($("casinoMessage"),"Insatsen måste vara 1–5 000 poäng.","error");return;}
+  let choice=null;
+  if(selectedCasinoGame==="roulette")choice=$("casinoChoice").value;
+  if(selectedCasinoGame==="dice")choice=$("casinoDiceSelect").value;
+  const btn=$("casinoPlayButton");btn.disabled=true;btn.textContent="Spelet pågår...";
+  try{
+    const d=await api("casino_play",{game_type:selectedCasinoGame,bet,choice});
+    const r=d.round, result=r.result||{};
+    $("playerBalance").textContent=Number(r.balance||0).toFixed(0)+" poäng";
+    let visual="";
+    if(selectedCasinoGame==="slots")visual='<div class="casino-symbols">'+(result.symbols||[]).map(escapeHtml).join(" ")+'</div>';
+    else if(selectedCasinoGame==="roulette")visual='<div style="font-size:44px;font-weight:900;color:'+(result.color==="red"?"#ff7474":result.color==="green"?"#75e7a5":"white")+'">'+result.number+'</div><p>'+(result.color==="red"?"RÖTT":result.color==="black"?"SVART":"GRÖNT")+'</p>';
+    else if(selectedCasinoGame==="dice")visual='<div class="casino-symbols">🎲 '+(result.dice||[]).join(" + ")+' = '+result.total+'</div>';
+    else visual='<p>Du: '+(result.player_cards||[]).join(", ")+' ('+result.player_total+')<br>Dealer: '+(result.dealer_cards||[]).join(", ")+' ('+result.dealer_total+')</p>';
+    const net=Number(r.payout)-Number(r.bet);
+    $("casinoResult").innerHTML=visual+'<h3 style="margin:8px 0">'+escapeHtml(result.message||"Rundan är klar")+'</h3><strong style="font-size:18px;color:'+(net>=0?'#83e7ad':'#ffb4b4')+'">'+(net>0?'Vinst +'+net:net<0?'Förlust '+net:'Ingen nettoförändring')+' poäng</strong><p class="muted">Utbetalning: '+Number(r.payout)+' poäng · Nytt saldo: '+Number(r.balance)+' poäng</p>';
+    message($("casinoMessage"),"Spelet är klart. Bingots saldo har uppdaterats.","success");
+    await loadCasinoHistory();
+  }catch(err){message($("casinoMessage"),err.message,"error");}
+  finally{btn.disabled=false;updateCasinoControls();}
+};
+updateCasinoControls();
 $("logoutButton").onclick=()=>{
 ownerSessionToken="";
 players=[];
