@@ -182,13 +182,13 @@ header{padding:14px}
   </div>
   <div id="slotsPaytable" style="background:#071a38;border:1px solid #456b9d;border-radius:12px;padding:12px;margin-top:12px">
     <strong>🎰 Vinsttabell – endast TRE lika</strong>
-    <div class="casino-history-row"><span>🍒🍒🍒 Körsbär</span><strong>5× insatsen</strong></div>
-    <div class="casino-history-row"><span>🍋🍋🍋 Citroner</span><strong>5× insatsen</strong></div>
-    <div class="casino-history-row"><span>🔔🔔🔔 Klockor</span><strong>8× insatsen</strong></div>
-    <div class="casino-history-row"><span>⭐⭐⭐ Stjärnor</span><strong>10× insatsen</strong></div>
-    <div class="casino-history-row"><span>💎💎💎 Diamanter</span><strong>15× insatsen</strong></div>
-    <div class="casino-history-row"><span>7️⃣7️⃣7️⃣ Sjuor</span><strong>25× insatsen</strong></div>
-    <p class="muted" style="font-size:12px;margin:8px 0 0">Två lika eller olika symboler ger ingen vinst. Utbetalningen inkluderar insatsen.</p>
+    <div class="casino-history-row"><span>🍒🍒🍒 Körsbär</span><strong>4× insatsen</strong></div>
+    <div class="casino-history-row"><span>🍋🍋🍋 Citroner</span><strong>4× insatsen</strong></div>
+    <div class="casino-history-row"><span>🔔🔔🔔 Klockor</span><strong>7× insatsen</strong></div>
+    <div class="casino-history-row"><span>⭐⭐⭐ Stjärnor</span><strong>9× insatsen</strong></div>
+    <div class="casino-history-row"><span>💎💎💎 Diamanter</span><strong>14× insatsen</strong></div>
+    <div class="casino-history-row"><span>7️⃣7️⃣7️⃣ Sjuor</span><strong>24× insatsen</strong></div>
+    <p class="muted" style="font-size:12px;margin:8px 0 0">Två lika eller olika symboler ger ingen vinst. Visad vinst är utöver insatsen.</p>
   </div>
 
   <div id="videoPokerPanel" class="hidden" style="margin-top:12px;background:linear-gradient(145deg,#07543e,#073629);border:1px solid #62ad83;border-radius:14px;padding:14px">
@@ -924,7 +924,7 @@ function renderCasinoHistory(rows){
   $("casinoHistory").innerHTML=rows.length?rows.map(r=>{
     const symbols=(r.result&&r.result.symbols)?r.result.symbols.join(" "):"";
     const detail=symbols?'<br><span class="muted">'+escapeHtml(symbols)+'</span>':"";
-    const outcome=Number(r.payout)>0?'Utbetalt '+Number(r.payout)+' p (netto '+(Number(r.payout)-Number(r.bet)>=0?'+':'')+(Number(r.payout)-Number(r.bet))+')':'−'+Number(r.bet)+' p';
+    const outcome=r.game_type==="slots"?(Number(r.payout)>0?"Vinst +"+Number(r.payout)+" p":"−"+Number(r.bet)+" p"):(Number(r.payout)>0?"Utbetalt "+Number(r.payout)+" p (netto "+(Number(r.payout)-Number(r.bet)>=0?"+":"")+(Number(r.payout)-Number(r.bet))+")":"−"+Number(r.bet)+" p");
     return '<div class="casino-history-row"><span>'+escapeHtml(casinoGameName(r.game_type))+' · Insats '+Number(r.bet)+' p'+detail+'</span><strong style="color:'+(Number(r.payout)>=Number(r.bet)?'#83e7ad':'#ffb4b4')+'">'+outcome+'</strong></div>';
   }).join(""):"Inga casinospel ännu.";
 }
@@ -997,8 +997,8 @@ $("casinoPlayButton").onclick=async()=>{
       rouletteBets=[];renderRouletteTicket();
     }
     else if(selectedCasinoGame==="dice")visual='<div class="casino-symbols">'+(result.rolls||[]).map((pair,i)=>'<div style="font-size:17px">Kast '+(i+1)+': 🎲 '+pair.join(" + ")+' = '+(pair[0]+pair[1])+'</div>').join("")+'</div>'+(result.point?'<p>POINT: <strong>'+result.point+'</strong></p>':"");
-    const net=Number(r.payout)-Number(r.bet);
-    $("casinoResult").innerHTML=visual+'<h3 style="margin:8px 0">'+escapeHtml(result.message||"Rundan är klar")+'</h3><strong style="font-size:18px;color:'+(net>=0?'#83e7ad':'#ffb4b4')+'">'+(net>0?'Vinst +'+net:net<0?'Förlust '+net:'Ingen nettoförändring')+' poäng</strong><p class="muted">Utbetalning: '+Number(r.payout)+' poäng · Nytt saldo: '+Number(r.balance)+' poäng</p>';
+    const net=selectedCasinoGame==="slots"?Number(r.payout):Number(r.payout)-Number(r.bet);
+    $("casinoResult").innerHTML=visual+'<h3 style="margin:8px 0">'+escapeHtml(result.message||"Rundan är klar")+'</h3><strong style="font-size:18px;color:'+(net>=0?'#83e7ad':'#ffb4b4')+'">'+(net>0?'Vinst +'+net:net<0?'Förlust '+net:'Ingen nettoförändring')+' poäng</strong><p class="muted">'+(selectedCasinoGame==="slots"?"Vinst: ":"Utbetalning: ")+Number(r.payout)+' poäng · Nytt saldo: '+Number(r.balance)+' poäng</p>';
     message($("casinoMessage"),"Spelet är klart. Bingots saldo har uppdaterats.","success");await loadCasinoHistory();
   }catch(err){message($("casinoMessage"),err.message,"error");}
   finally{btn.disabled=false;updateCasinoControls();}
