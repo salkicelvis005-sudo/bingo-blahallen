@@ -751,9 +751,24 @@ function casinoGameName(g){return ({slots:"Slots",roulette:"Roulette",blackjack:
 function renderCasinoHistory(rows){
   $("casinoHistory").innerHTML=rows.length?rows.map(r=>'<div class="casino-history-row"><span>'+escapeHtml(casinoGameName(r.game_type))+' · Insats '+Number(r.bet)+' p</span><strong style="color:'+(Number(r.payout)>=Number(r.bet)?'#83e7ad':'#ffb4b4')+'">'+(Number(r.payout)>0?'+'+(Number(r.payout)-Number(r.bet)):'−'+Number(r.bet))+' p</strong></div>').join(""):"Inga casinospel ännu.";
 }
+async function casinoApi(action,extra={}){
+  if(!playerSessionToken)throw new Error("Logga in som spelare igen.");
+  const response=await fetch("https://sjmntdlspdyoixskobda.supabase.co/functions/v1/casino-api",{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      "apikey":"sb_publishable_zSl8ZTvfe_sd_fuKLEyc_g_WPLTycgV",
+      "Authorization":"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNqbW50ZGxzcGR5b2l4c2tvYmRhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQzNDQ4MDEsImV4cCI6MjEwOTkyMDgwMX0.UvAACh9n-A9DsxQj-VIzu24kcxh_QMssqFbAB7nlJX0"
+    },
+    body:JSON.stringify({action,player_session_token:playerSessionToken,apikey:"sb_publishable_zSl8ZTvfe_sd_fuKLEyc_g_WPLTycgV",...extra})
+  });
+  let data={};try{data=await response.json();}catch{}
+  if(!response.ok||!data.success)throw new Error(data.error||"Casinoåtgärden misslyckades.");
+  return data;
+}
 async function loadCasinoHistory(){
   if(!playerSessionToken)return;
-  try{const d=await api("casino_history");$("playerBalance").textContent=Number(d.balance||0).toFixed(0)+" poäng";renderCasinoHistory(d.rounds||[]);}catch(e){$("casinoHistory").textContent=e.message;}
+  try{const d=await casinoApi("casino_history");$("playerBalance").textContent=Number(d.balance||0).toFixed(0)+" poäng";renderCasinoHistory(d.rounds||[]);}catch(e){$("casinoHistory").textContent=e.message;}
 }
 $("casinoPlayButton").onclick=async()=>{
   const bet=Number($("casinoBet").value);
@@ -763,7 +778,7 @@ $("casinoPlayButton").onclick=async()=>{
   if(selectedCasinoGame==="dice")choice=$("casinoDiceSelect").value;
   const btn=$("casinoPlayButton");btn.disabled=true;btn.textContent="Spelet pågår...";
   try{
-    const d=await api("casino_play",{game_type:selectedCasinoGame,bet,choice});
+    const d=await casinoApi("casino_play",{game_type:selectedCasinoGame,bet,choice});
     const r=d.round, result=r.result||{};
     $("playerBalance").textContent=Number(r.balance||0).toFixed(0)+" poäng";
     let visual="";
