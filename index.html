@@ -798,6 +798,11 @@ async function blackjackMove(move){
 $("casinoPlayButton").onclick=async()=>{
   const bet=Number($("casinoBet").value);
   if(!Number.isSafeInteger(bet)||bet<1||bet>5000){message($("casinoMessage"),"Insatsen måste vara 1–5 000 poäng.","error");return;}
+  const availablePoints=Number(String($("playerBalance").textContent).replace(/[^0-9.-]/g,""));
+  if(!Number.isFinite(availablePoints)||bet>availablePoints){
+    message($("casinoMessage"),"Du har inte tillräckligt med poäng. Du har "+(Number.isFinite(availablePoints)?availablePoints:0)+" poäng och behöver "+bet+" poäng. Samma regel som i bingot – du kan inte spela förrän du har tillräckligt saldo.","error");
+    return;
+  }
   let choice=null;if(selectedCasinoGame==="roulette")choice=$("casinoChoice").value;
   const btn=$("casinoPlayButton");btn.disabled=true;btn.textContent="Spelet pågår...";
   try{
