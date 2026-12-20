@@ -867,7 +867,7 @@ document.querySelectorAll("[data-roulette-choice]").forEach(b=>b.addEventListene
 $("rouletteAddBet")?.remove();
 
 setRouletteChoice("red");renderRouletteTicket();
-(async()=>{try{const state=await casinoApi("roulette_pending");const rows=state.pending||[];rouletteBets=rows.map(x=>({choice:String(x.choice),bet:Number(x.bet)}));$("playerBalance").textContent=Number(state.balance||0).toFixed(0)+" poäng";renderRouletteTicket();}catch(e){}})();
+(async()=>{try{const state=await casinoApi("roulette_pending");const rows=state.pending||[];rouletteBets=[];rows.forEach(x=>{const choice=String(x.choice),bet=Number(x.bet),existing=rouletteBets.find(y=>y.choice===choice);if(existing)existing.bet+=bet;else rouletteBets.push({choice,bet});});$("playerBalance").textContent=Number(state.balance||0).toFixed(0)+" poäng";renderRouletteTicket();}catch(e){}})();
 function casinoGameName(g){return ({slots:"Slots",roulette:"Roulette",blackjack:"Blackjack",dice:"Craps"})[g]||g;}
 function renderCasinoHistory(rows){
   $("casinoHistory").innerHTML=rows.length?rows.map(r=>{
@@ -905,7 +905,7 @@ $("casinoPlayButton").onclick=async()=>{
     bet=rouletteTotal();
   }else if(!Number.isSafeInteger(bet)||bet<1||bet>5000){message($("casinoMessage"),"Insatsen måste vara 1–5 000 poäng.","error");return;}
   const availablePoints=Number(String($("playerBalance").textContent).replace(/[^0-9.-]/g,""));
-  if(!Number.isFinite(availablePoints)||bet>availablePoints){
+  if(selectedCasinoGame!=="roulette"&&(!Number.isFinite(availablePoints)||bet>availablePoints)){
     message($("casinoMessage"),"Du har inte tillräckligt med poäng. Total insats: "+bet+" poäng. Ditt saldo: "+(Number.isFinite(availablePoints)?availablePoints:0)+" poäng.","error");
     return;
   }
