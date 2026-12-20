@@ -86,7 +86,7 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:13px}
 .roulette-selected{margin-top:10px;color:#f8e5a5;font-weight:700;text-align:center}
 .roulette-result-number{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;margin:10px auto;font-size:30px;font-weight:900;border:5px solid #d6b85f;box-shadow:0 0 0 4px #163b30}
 @media(max-width:400px){.roulette-number{min-height:38px;font-size:13px}.roulette-outside button{font-size:11px}}
-.casino-history-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #ffffff18;font-size:13px}
+.casino-history-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #ffffff18;font-size:12px;line-height:1.25}.casino-history-row strong{font-size:12px;white-space:nowrap}
 @media(max-width:650px){.casino-games{grid-template-columns:repeat(2,minmax(0,1fr))}.casino-controls{grid-template-columns:1fr}}
 @media(max-width:650px){
 .grid{grid-template-columns:1fr}
@@ -870,6 +870,7 @@ setRouletteChoice("red");renderRouletteTicket();
 (async()=>{try{const state=await casinoApi("roulette_pending");const rows=state.pending||[];rouletteBets=[];rows.forEach(x=>{const choice=String(x.choice),bet=Number(x.bet),existing=rouletteBets.find(y=>y.choice===choice);if(existing)existing.bet+=bet;else rouletteBets.push({choice,bet});});$("playerBalance").textContent=Number(state.balance||0).toFixed(0)+" poäng";renderRouletteTicket();}catch(e){}})();
 function casinoGameName(g){return ({slots:"Slots",roulette:"Roulette",blackjack:"Blackjack",dice:"Craps"})[g]||g;}
 function renderCasinoHistory(rows){
+  rows=rows.slice(0,5);
   $("casinoHistory").innerHTML=rows.length?rows.map(r=>{
     const symbols=(r.result&&r.result.symbols)?r.result.symbols.join(" "):"";
     const detail=symbols?'<br><span class="muted">'+escapeHtml(symbols)+'</span>':"";
