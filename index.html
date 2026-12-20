@@ -915,7 +915,7 @@ $("rouletteAddBet")?.remove();
 
 setRouletteChoice("red");renderRouletteTicket();
 (async()=>{try{const state=await casinoApi("roulette_pending");const rows=state.pending||[];rouletteBets=[];rows.forEach(x=>{const choice=String(x.choice),bet=Number(x.bet),existing=rouletteBets.find(y=>y.choice===choice);if(existing)existing.bet+=bet;else rouletteBets.push({choice,bet});});$("playerBalance").textContent=Number(state.balance||0).toFixed(0)+" poäng";renderRouletteTicket();}catch(e){}})();
-function casinoGameName(g){return ({slots:"Slots",roulette:"Roulette",blackjack:"Blackjack",video_poker:"Video Poker"})[g]||g;}
+function casinoGameName(g){return ({slots:"Slots",roulette:"Roulette",blackjack:"Blackjack",video_poker:"Video Poker",video_poker_double:"Video Poker · Dubbla"})[g]||g;}
 function renderCasinoHistory(rows){
   rows=rows.slice(0,5);
   $("casinoHistory").innerHTML=rows.length?rows.map(r=>{
