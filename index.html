@@ -490,20 +490,23 @@ async function refreshPlayerLive(){
  liveRefreshBusy=true;
  try{
   const d=await api("player_live_state",{game_id:gameId});
-  const draws=d.draws||[];
-  const latest=draws[draws.length-1];
-  $("playerLastDraw").textContent=latest?bingoCall(latest.draw_number):"—";
-  $("playerDraws").innerHTML=draws.length?draws.map(x=>'<span style="display:inline-flex;background:#16834b;color:white;border-radius:20px;padding:7px 10px;margin:3px;font-weight:700">'+bingoCall(x.draw_number)+'</span>').join(""):"Inga nummer dragna ännu.";
+  const latest=d.latestDraw;
+  const previousOrder=Number(window.playerLatestDrawOrder||0);
+  if(latest&&Number(latest.draw_order)>previousOrder){
+   window.playerLatestDrawOrder=Number(latest.draw_order);
+   $("playerLastDraw").textContent=bingoCall(latest.draw_number);
+   const pill='<span style="display:inline-flex;background:#16834b;color:white;border-radius:20px;padding:7px 10px;margin:3px;font-weight:700">'+bingoCall(latest.draw_number)+'</span>';
+   $("playerDraws").insertAdjacentHTML("beforeend",pill);
+   const automatic=playerDashboard?.player?.marking_preference==="automatic";
+   document.querySelectorAll('#playerCards button[data-mark-card][data-game-id="'+gameId+'"][data-number="'+latest.draw_number+'"]').forEach(btn=>{
+    btn.disabled=false;btn.style.background=automatic?"#16834b":"#245da5";
+   });
+  }
   let notice=document.getElementById("playerBingoPauseNotice");
   if(notice)notice.style.display=d.game?.bingo_paused?"block":"none";
-  const drawn=new Set(draws.map(x=>Number(x.draw_number)));
-  document.querySelectorAll('#playerCards button[data-mark-card][data-game-id="'+gameId+'"]').forEach(btn=>{
-   const n=Number(btn.dataset.number),automatic=playerDashboard?.player?.marking_preference==="automatic";
-   if(drawn.has(n)){btn.disabled=false;btn.style.background=automatic?"#16834b":"#245da5";}
-  });
  }catch(e){}finally{liveRefreshBusy=false;}
 }
-setInterval(()=>{refreshPlayerLive();if(ownerSessionToken)loadOwnerClaims();},700);
+setInterval(()=>{refreshPlayerLive();if(ownerSessionToken)loadOwnerClaims();},500);
 setInterval(async()=>{if(playerSessionToken&&!playerRefreshBusy){playerRefreshBusy=true;try{await loadPlayerDashboard();}catch(e){}finally{playerRefreshBusy=false;}}},10000);
 
 
