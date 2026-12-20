@@ -196,7 +196,7 @@ header{padding:14px}
     <p class="muted" style="font-size:12px;margin:5px 0 12px">Dela ut fem kort. Tryck på korten du vill behålla och byt resten.</p>
     <div id="videoPokerCards" class="video-poker-cards"></div>
     <p id="videoPokerHint" class="muted" style="font-size:12px;margin:8px 0">Starta spelet för att få fem kort.</p>
-    <div id="videoPokerDoublePanel" class="hidden" style="margin-top:12px;padding:12px;background:#102b54;border:1px solid #d5b45d;border-radius:10px;text-align:center"><strong style="color:#ffe7a4">🔥 DUBBLA VINSTEN · RÖTT ELLER SVART?</strong><p id="videoPokerDoubleInfo" class="muted" style="font-size:12px">Gissa färgen på nästa kort. Rätt = dubbla vinsten, fel = förlora den.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button type="button" id="videoPokerDoubleRed" style="background:#bd2637;color:white">♥ RÖTT</button><button type="button" id="videoPokerDoubleBlack" style="background:#171d25;color:white;border:1px solid #aeb8c7">♠ SVART</button></div></div>
+    <div id="videoPokerDoublePanel" class="hidden" style="margin-top:12px;padding:12px;background:#102b54;border:1px solid #d5b45d;border-radius:10px;text-align:center"><strong style="color:#ffe7a4">🔥 DUBBLA VINSTEN · RÖTT ELLER SVART?</strong><p id="videoPokerDoubleInfo" class="muted" style="font-size:12px">Gissa färgen på nästa kort. Rätt = dubbla vinsten, fel = förlora den.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button type="button" id="videoPokerDoubleRed" style="background:#bd2637;color:white">♥ RÖTT</button><button type="button" id="videoPokerDoubleBlack" style="background:#171d25;color:white;border:1px solid #aeb8c7">♠ SVART</button></div><button type="button" id="videoPokerCollect" style="width:100%;margin-top:9px;background:#1c9a68;color:white">HÄMTA VINSTEN TILL SALDOT</button></div>
     <div style="background:#071a38;border-radius:9px;padding:10px;margin-top:10px">
       <strong>Vinsttabell · Jacks or Better</strong>
       <div class="casino-history-row"><span>Royal Flush</span><strong>250×</strong></div>
@@ -839,12 +839,14 @@ let videoPokerSessionId=null,videoPokerDoubleSessionId=null,videoPokerCards=[],v
 const vpSuits=["♠","♥","♦","♣"],vpRanks=["2","3","4","5","6","7","8","9","10","J","Q","K","A"];
 function vpCardHtml(card,index){const rank=vpRanks[card%13],suit=vpSuits[Math.floor(card/13)],red=suit==="♥"||suit==="♦",held=videoPokerHolds.includes(index);return '<button type="button" class="video-poker-card '+(red?'red-suit ':'')+(held?'held':'')+'" data-vp-card="'+index+'" '+(!videoPokerSessionId?'disabled':'')+'><span class="rank">'+rank+'</span><span class="suit">'+suit+'</span><small>'+(held?'HÅLLS':'TRYCK FÖR HÅLL')+'</small></button>';}
 function renderVideoPoker(){$("videoPokerCards").innerHTML=videoPokerCards.map((c,i)=>vpCardHtml(c,i)).join("");$("videoPokerHint").textContent=videoPokerSessionId?"Markera korten du vill behålla. Tryck sedan BYT KORT.":"Starta spelet för att få fem kort.";}
+async function collectVideoPokerWin(){const b=$("videoPokerCollect");b.disabled=true;try{const d=await casinoApi("video_poker_claim",{session_id:videoPokerDoubleSessionId});$("playerBalance").textContent=Number(d.game.balance)+" poäng";$("videoPokerDoubleInfo").textContent="Du hämtade "+d.game.claimed+" poäng till ditt saldo.";$("videoPokerDoublePanel").classList.add("hidden");videoPokerDoubleSessionId=null;message($("casinoMessage"),"Vinsten har lagts till på ditt saldo.","success");await loadCasinoHistory();}catch(e){message($("casinoMessage"),e.message,"error");}finally{b.disabled=false;}}
+$("videoPokerCollect").onclick=collectVideoPokerWin;
 async function playVideoPokerDouble(choice){
  const buttons=[$("videoPokerDoubleRed"),$("videoPokerDoubleBlack")];buttons.forEach(b=>b.disabled=true);
  try{
   const d=await casinoApi("video_poker_double",{session_id:videoPokerDoubleSessionId,choice});const g=d.game;
   $("playerBalance").textContent=Number(g.balance)+" poäng";
-  const suit=g.color==="red"?"♥ RÖTT":"♠ SVART";
+  const suit=(g.rank||"")+(g.suit||"")+" · "+(g.color==="red"?"RÖTT":"SVART");
   $("videoPokerDoubleInfo").textContent="Kortet blev "+suit+". "+(g.won?"Du vann! Ny vinst: "+g.current_win+" poäng.":"Du förlorade dubbleringen. Vinsten är 0 poäng.");
   $("casinoResult").innerHTML='<h3>'+(g.won?'🎉 DU DUBBLADE VINSTEN!':'Kortet blev fel färg')+'</h3><p>Draget kort: <strong style="color:'+(g.color==="red"?'#ff6978':'#fff')+'">'+suit+'</strong></p><p>'+(g.won?'Ny vinst: '+g.current_win+' poäng':'Du förlorade vinsten.')+'</p><p class="muted">Nytt saldo: '+g.balance+' poäng</p>';
   if(g.won&&g.double_count<5){$("videoPokerDoublePanel").classList.remove("hidden");$("videoPokerDoubleInfo").textContent="Du kan försöka igen. Nuvarande vinst: "+g.current_win+" poäng.";}
@@ -975,8 +977,8 @@ $("casinoPlayButton").onclick=async()=>{
       }else{
         const d=await casinoApi("video_poker_draw",{session_id:videoPokerSessionId,holds:videoPokerHolds});const g=d.game;
         videoPokerDoubleSessionId=g.payout>0?videoPokerSessionId:null;videoPokerSessionId=null;videoPokerCards=g.cards||[];videoPokerHolds=[];$("playerBalance").textContent=Number(g.balance||0)+" poäng";renderVideoPoker();
-        $("casinoResult").innerHTML='<h3>'+escapeHtml(g.hand)+'</h3><p>Utbetalning: '+Number(g.payout)+' poäng ('+Number(g.multiplier)+'×)</p><p class="muted">Nytt saldo: '+Number(g.balance)+' poäng</p>';
-        if(g.payout>0){$("videoPokerDoublePanel").classList.remove("hidden");$("videoPokerDoubleInfo").textContent="Du vann "+g.payout+" poäng! Gissa rött eller svart för att dubbla.";}else{$("videoPokerDoublePanel").classList.add("hidden");videoPokerDoubleSessionId=null;}message($("casinoMessage"),"Video Poker-rundan är klar.","success");await loadCasinoHistory();
+        $("casinoResult").innerHTML='<h3>'+escapeHtml(g.hand)+'</h3><p>Vinst att välja: '+Number(g.payout)+' poäng ('+Number(g.multiplier)+'×)</p><p class="muted">Saldo före vinsthämtning: '+Number(g.balance)+' poäng</p>';
+        if(g.payout>0){$("videoPokerDoublePanel").classList.remove("hidden");$("videoPokerDoubleInfo").textContent="Du vann "+g.payout+" poäng! Vinsten är reserverad. Dubbla eller hämta den till saldot.";}else{$("videoPokerDoublePanel").classList.add("hidden");videoPokerDoubleSessionId=null;}message($("casinoMessage"),"Video Poker-rundan är klar.","success");await loadCasinoHistory();
       }return;
     }
     if(selectedCasinoGame==="blackjack"){
