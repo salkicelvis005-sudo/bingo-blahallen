@@ -884,13 +884,19 @@ async function loadCasinoHistory(){
 function showBlackjackGame(g){
   blackjackSessionId=g.status==="active"?g.session_id:null;
   $("playerBalance").textContent=Number(g.balance||0).toFixed(0)+" poäng";
-  const cards=(g.player_cards||[]).map(v=>v===1?"A":v===11?"J":v===12?"Q":v===13?"K":v).join("  ");
-  const dealer=(g.dealer_cards||[]).map(v=>v===1?"A":v===11?"J":v===12?"Q":v===13?"K":v).join("  ");
-  const actions=g.status==="active"?'<div style="display:flex;gap:10px;margin-top:14px"><button type="button" class="primary" id="blackjackHit" style="flex:1">HIT – Ta kort</button><button type="button" class="primary" id="blackjackStand" style="flex:1">STAND – Stanna</button></div>':"";
-  $("casinoResult").innerHTML='<h3>🂡 BLACKJACK</h3><p> Dina kort: <strong>'+escapeHtml(cards)+'</strong> ('+g.player_total+')</p><p>Dealerns kort: <strong>'+escapeHtml(dealer)+'</strong>'+(g.status==="active"?" (ett kort dolt)":" ("+g.dealer_total+")")+'</p><h3>'+escapeHtml(g.message||"")+'</h3>'+actions+(g.status==="finished"?'<p>Utbetalning: '+Number(g.payout)+' poäng · Nytt saldo: '+Number(g.balance)+' poäng</p>':"");
+  const cardName=v=>v===1?"A":v===11?"J":v===12?"Q":v===13?"K":v;
+  const cards=(g.player_cards||[]).map(cardName).join("  ");
+  const second=(g.second_hand_cards||[]).map(cardName).join("  ");
+  const dealer=(g.dealer_cards||[]).map(cardName).join("  ");
+  const canSplit=g.status==="active"&&!g.split&&!(g.second_hand_cards||[]).length&&(g.player_cards||[]).length===2&&Math.min(g.player_cards[0],10)===Math.min(g.player_cards[1],10);
+  const actions=g.status==="active"?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button type="button" class="primary" id="blackjackHit" style="flex:1">HIT – Ta kort</button><button type="button" class="primary" id="blackjackStand" style="flex:1">STAND – Stanna</button>'+(canSplit?'<button type="button" class="primary" id="blackjackSplit" style="flex:1;background:#c99e43;color:#182334">SPLIT – Dela</button>':"")+'</div>':"";
+  const hand2=(g.second_hand_cards||[]).length?'<p style="margin-top:12px">Hand 2: <strong>'+escapeHtml(second)+'</strong> ('+Number(g.second_hand_total||0)+') '+(g.status==="active"&&g.active_hand===2?"<b>← DIN TUR</b>":"")+'</p>':"";
+  const hand1=(g.status==="active"&&g.active_hand===1?" <b>← DIN TUR</b>":"");
+  $("casinoResult").innerHTML='<h3>🂡 BLACKJACK</h3><p>Hand 1: <strong>'+escapeHtml(cards)+'</strong> ('+g.player_total+')'+hand1+'</p>'+hand2+'<p>Dealerns kort: <strong>'+escapeHtml(dealer)+'</strong>'+(g.status==="active"?" (ett kort dolt)":" ("+g.dealer_total+")")+'</p><h3>'+escapeHtml(g.message||"")+'</h3>'+actions+(g.status==="finished"?'<p>Utbetalning: '+Number(g.payout)+' poäng · Nytt saldo: '+Number(g.balance)+' poäng</p>':"");
   if(g.status==="active"){
     $("blackjackHit").onclick=()=>blackjackMove("hit");
     $("blackjackStand").onclick=()=>blackjackMove("stand");
+    if($("blackjackSplit"))$("blackjackSplit").onclick=()=>blackjackMove("split");
   }
 }
 async function blackjackMove(move){
