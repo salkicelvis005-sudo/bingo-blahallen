@@ -318,7 +318,7 @@ header{padding:14px}
   </div>
 
   <div id="auroraPaytable" class="hidden aurora-paytable">
-    <div class="aurora-brand"><span>🌌</span><div><strong>AURORA FORTUNE</strong><small>5 HJUL · BONUSJAKT</small></div><span class="aurora-live">VIRTUELLA POÄNG</span></div>
+    <div class="aurora-brand"><span>🌌</span><div><strong>AURORA FORTUNE</strong><small>5 HJUL · BONUSJAKT</small></div><span class="aurora-live" id="auroraBalanceBadge">SALDO: 0 p</span></div>
     <p class="muted" style="font-size:12px">Fem hjul. Tre 🎁 startar en riktig bonusrunda med gratis spins. 🃏 är wild och kan ersätta vanliga symboler under bonusen.</p>
     <div class="aurora-reels" id="auroraReels" aria-live="polite"><span>🍒</span><span>⭐</span><span>💎</span><span>🔔</span><span>7️⃣</span></div>
     <div class="aurora-bonus-strip"><span>🎁 GRATISSPINS</span><span>3: 5 spins · 4: 8 · 5: 12</span></div>
@@ -1147,6 +1147,17 @@ $("rouletteAddBet")?.remove();
 
 setRouletteChoice("red");renderRouletteTicket();
 (async()=>{try{const state=await casinoApi("roulette_pending");const rows=state.pending||[];rouletteBets=[];rows.forEach(x=>{const choice=String(x.choice),bet=Number(x.bet),existing=rouletteBets.find(y=>y.choice===choice);if(existing)existing.bet+=bet;else rouletteBets.push({choice,bet});});$("playerBalance").textContent=Number(state.balance||0).toFixed(0)+" poäng";renderRouletteTicket();}catch(e){}})();
+function syncAuroraBalanceBadge(){
+  const source=$("playerBalance"),badge=$("auroraBalanceBadge");
+  if(!source||!badge)return;
+  const amount=Number(String(source.textContent||"0").replace(/[^0-9.-]/g,""))||0;
+  badge.textContent="SALDO: "+amount.toLocaleString("sv-SE")+" p";
+}
+const auroraBalanceSource=$("playerBalance");
+if(auroraBalanceSource){
+  syncAuroraBalanceBadge();
+  new MutationObserver(syncAuroraBalanceBadge).observe(auroraBalanceSource,{childList:true,characterData:true,subtree:true});
+}
 async function animateAuroraReels(reel,symbols,stepMs=180){
   reel.innerHTML=symbols.map(s=>'<span class="reel-spinning">'+escapeHtml(s)+'</span>').join("");
   const columns=[...reel.children];
