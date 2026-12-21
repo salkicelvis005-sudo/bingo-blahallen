@@ -277,7 +277,7 @@ header{padding:14px}
 <div id="staffLogin" class="view"><h2>Personallogin</h2><form id="staffForm"><label for="staffPin">Din personliga fyrsiffriga PIN</label><input id="staffPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" placeholder="••••" required><button class="primary" id="staffButton" type="submit">Logga in som personal</button></form><div id="staffLoginMessage" class="message"></div></div>
 </div>
 
-<div id="staffPanel" class="view"><div class="toolbar"><div><h2 id="staffWelcome">Personal</h2><span class="muted">Bingo Blåhallen – personalåtkomst</span></div><button class="secondary" id="staffLogoutButton">Logga ut</button></div><div class="stat" id="staffChangePinBox" style="display:none"><h3>Byt din tillfälliga PIN-kod</h3><p class="muted">Av säkerhetsskäl måste du välja en egen fyrsiffrig PIN innan du fortsätter.</p><form id="staffChangePinForm"><label for="staffNewPin">Ny PIN-kod</label><input id="staffNewPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" required><button class="primary" type="submit">Spara ny PIN</button></form><div id="staffChangePinMessage" class="message"></div></div><div class="stat" id="staffAccessBox"><h3>Dina behörigheter</h3><div id="staffPermissions" class="muted"></div><p class="muted">Du kan bara utföra åtgärder som ägaren har gett dig behörighet till. Försök att öppna andra funktioner stoppas av servern.</p></div></div>
+<div id="staffPanel" class="view"><div class="toolbar"><div><h2 id="staffWelcome">Personal</h2><span class="muted">Bingo Blåhallen – personalåtkomst</span></div><button class="secondary" id="staffLogoutButton">Logga ut</button></div><div class="stat" id="staffChangePinBox" style="display:none"><h3>Byt din tillfälliga PIN-kod</h3><p class="muted">Av säkerhetsskäl måste du välja en egen fyrsiffrig PIN innan du fortsätter.</p><form id="staffChangePinForm"><label for="staffNewPin">Ny PIN-kod</label><input id="staffNewPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" required><button class="primary" type="submit">Spara ny PIN</button></form><div id="staffChangePinMessage" class="message"></div></div><div class="stat" id="staffAccessBox"><h3>Dina behörigheter</h3><div id="staffPermissions" class="muted"></div><p class="muted">Du kan bara utföra åtgärder som ägaren har gett dig behörighet till. Försök att öppna andra funktioner stoppas av servern.</p></div><div id="staffWorkArea"></div></div>
 
 <div id="playerPanel" class="view">
 <div class="toolbar">
@@ -573,8 +573,8 @@ $("login").style.display="block";
 showLogin("player");
 };
 
-$("staffForm").addEventListener("submit",async e=>{e.preventDefault();const pin=$("staffPin").value.trim();if(!/^\d{4}$/.test(pin)){message($("staffLoginMessage"),"PIN-koden måste vara fyra siffror.","error");return;}const b=$("staffButton");b.disabled=true;b.textContent="Kontrollerar...";try{const data=await api("staff_pin_login",{pin});if(!data.session_token||!data.staff)throw new Error("Ogiltigt svar från servern.");staffSessionToken=data.session_token;$("staffPin").value="";$("login").style.display="none";$("staffPanel").classList.add("active");$("staffWelcome").textContent="Hej, "+data.staff.display_name+"!";const labels={games:"Spelkontroll",players:"Spelare",wins:"Vinster",reports:"Rapporter",settings:"Inställningar"};$("staffPermissions").innerHTML=Object.entries(labels).filter(([k])=>data.staff.permissions?.[k]===true).map(([,v])=>"<p>✓ "+v+"</p>").join("")||"Inga behörigheter tilldelade. Kontakta ägaren.";$("staffChangePinBox").style.display="none";$("staffAccessBox").style.display="block"; }catch(err){message($("staffLoginMessage"),err.message,"error");}finally{b.disabled=false;b.textContent="Logga in som personal";}});
-$("staffLogoutButton").onclick=async()=>{try{await api("staff_logout");}catch(e){}staffSessionToken="";$("staffPanel").classList.remove("active");$("login").style.display="block";showLogin("staff");};
+$("staffForm").addEventListener("submit",async e=>{e.preventDefault();const pin=$("staffPin").value.trim();if(!/^\d{4}$/.test(pin)){message($("staffLoginMessage"),"PIN-koden måste vara fyra siffror.","error");return;}const b=$("staffButton");b.disabled=true;b.textContent="Kontrollerar...";try{const data=await api("staff_pin_login",{pin});if(!data.session_token||!data.staff)throw new Error("Ogiltigt svar från servern.");staffSessionToken=data.session_token;staffAccessPermissions=data.staff.permissions||{};$("staffPin").value="";$("login").style.display="none";$("staffPanel").classList.add("active");$("staffWelcome").textContent="Hej, "+data.staff.display_name+"!";const labels={games:"Spelkontroll",players:"Spelare",wins:"Vinster",reports:"Rapporter",settings:"Inställningar"};$("staffPermissions").innerHTML=Object.entries(labels).filter(([k])=>data.staff.permissions?.[k]===true).map(([,v])=>"<p>✓ "+v+"</p>").join("")||"Inga behörigheter tilldelade. Kontakta ägaren.";$("staffChangePinBox").style.display="none";$("staffAccessBox").style.display="block";await loadStaffWorkspace(); }catch(err){message($("staffLoginMessage"),err.message,"error");}finally{b.disabled=false;b.textContent="Logga in som personal";}});
+$("staffLogoutButton").onclick=async()=>{try{await api("staff_logout");}catch(e){}staffSessionToken="";staffAccessPermissions={};$("staffWorkArea").innerHTML="";$("staffPanel").classList.remove("active");$("login").style.display="block";showLogin("staff");};
 $("ownerForm").addEventListener("submit",async e=>{
 e.preventDefault();
 
@@ -614,6 +614,53 @@ $("ownerButton").textContent="Logga in som ägare";
 }
 });
 
+
+
+let staffAccessPermissions={};
+function staffEsc(v){return String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+async function loadStaffWorkspace(){
+ const root=$("staffWorkArea");root.innerHTML='<div class="stat"><h3>Arbetsyta</h3><p class="muted">Laddar dina tillåtna arbetsuppgifter...</p></div>';
+ let html='<div class="stat"><h3>Din arbetsyta</h3>';
+ if(staffAccessPermissions.games===true){
+  try{
+   const d=await api("list_games");
+   html+='<h3>🎱 Bingospel</h3>';
+   if(!d.games?.length) html+='<p class="muted">Inga aktiva spel just nu.</p>';
+   for(const g of d.games||[]){
+    const draws=(d.draws||[]).filter(x=>x.game_id===g.id).sort((a,b)=>a.draw_order-b.draw_order);
+    const status=g.status==="running"?"Pågår":g.status==="setup"?"Förbereds":g.status;
+    html+='<div class="stat" style="margin:10px 0;padding:14px"><b>'+staffEsc(g.name)+'</b><p class="muted">Status: '+staffEsc(status)+' · Dragna nummer: '+draws.length+'/75'+(draws.length?' · Senaste: '+draws[draws.length-1].draw_number:'')+'</p>';
+    if(g.status==="setup") html+='<button class="primary" data-staff-start="'+g.id+'">Starta spel</button> ';
+    if(g.status==="running") html+='<button class="primary" data-staff-draw="'+g.id+'">Dra nästa nummer</button>';
+    html+='</div>';
+   }
+  }catch(e){html+='<p class="message error">'+staffEsc(e.message)+'</p>';}
+  html+='<button class="secondary" id="staffRefreshGames">Uppdatera spel</button>';
+ }
+ if(staffAccessPermissions.wins===true){
+  html+='<h3>🏆 Vinstanmälningar</h3>';
+  try{
+   const d=await api("list_claims");
+   if(!d.claims?.length) html+='<p class="muted">Inga väntande vinstanmälningar.</p>';
+   for(const q of d.claims||[]){
+    html+='<div class="stat" style="margin:10px 0;padding:14px"><b>'+staffEsc(q.players?.display_name||"Spelare")+'</b><p class="muted">'+staffEsc(q.games?.name||"Bingospel")+' · '+staffEsc(q.row_number)+' rader · Bricka '+staffEsc(q.card?.ticket_serial||"")+'</p><p>Vinst: '+staffEsc(q.expected_share)+' poäng</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" data-staff-claim="'+q.id+'" data-decision="approve">Godkänn vinst</button><button class="secondary" data-staff-claim="'+q.id+'" data-decision="reject">Avvisa</button></div></div>';
+   }
+  }catch(e){html+='<p class="message error">'+staffEsc(e.message)+'</p>';}
+  html+='<button class="secondary" id="staffRefreshClaims">Uppdatera vinster</button>';
+ }
+ if(staffAccessPermissions.players===true) html+='<div class="stat"><h3>👥 Spelare</h3><p class="muted">Spelarhantering kan öppnas när ägaren har tilldelat denna behörighet.</p></div>';
+ if(staffAccessPermissions.reports===true) html+='<div class="stat"><h3>📊 Rapporter</h3><p class="muted">Rapportfunktioner visas här när de aktiveras.</p></div>';
+ html+='</div>';root.innerHTML=html;
+}
+$("staffWorkArea").addEventListener("click",async e=>{
+ const start=e.target.closest("[data-staff-start]");const draw=e.target.closest("[data-staff-draw]");const claim=e.target.closest("[data-staff-claim]");
+ try{
+  if(start){if(!confirm("Starta det här bing spelet?"))return;await api("start_game",{game_id:start.dataset.staffStart});await loadStaffWorkspace();}
+  else if(draw){if(!confirm("Dra nästa bingonummer?"))return;const d=await api("draw_next",{game_id:draw.dataset.staffDraw});alert("Nästa nummer: "+d.draw.draw_number);await loadStaffWorkspace();}
+  else if(claim){const decision=claim.dataset.decision;const word=decision==="approve"?"godkänna":"avvisa";if(!confirm("Vill du "+word+" vinstanmälan?"))return;await api("review_claim",{claim_id:claim.dataset.staffClaim,decision});await loadStaffWorkspace();}
+  else if(e.target.id==="staffRefreshGames"||e.target.id==="staffRefreshClaims"){await loadStaffWorkspace();}
+ }catch(err){alert(err.message);}
+});
 
 let playerDashboard=null;
 function renderPlayerPrizeRules(data,gameId){
