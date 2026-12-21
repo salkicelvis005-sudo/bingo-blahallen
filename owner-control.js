@@ -32,6 +32,43 @@ export function initOwnerControl(api, $, escapeHtml) {
     #ownerProSuite .pro-card{padding:10px}
     #ownerProSuite .pro-tabs button{font-size:10px!important;padding:9px 2px!important}
   }
+
+  /* Compact mode for every owner tab: each panel scrolls inside itself */
+  #ownerProSuite>.pro-card{
+    max-height:390px!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    scrollbar-color:#4c83c9 #0a1d39;
+  }
+  #ownerProSuite #proLiveGames,
+  #ownerProSuite #proWinHistory,
+  #ownerProSuite #proStaffList,
+  #ownerProSuite #proNotices,
+  #ownerProSuite #proAudit{
+    max-height:175px!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    scrollbar-color:#4c83c9 #0a1d39;
+  }
+  #ownerProSuite #proChart{height:82px!important}
+  #ownerProSuite .pro-row{padding:6px 0!important;gap:7px!important}
+  #ownerProSuite .pro-card p{margin:6px 0;font-size:12px;line-height:1.35}
+  #ownerProSuite .pro-card h3{font-size:16px!important;margin:0 0 8px!important}
+  #ownerProSuite .pro-card h4{font-size:12px!important;margin:8px 0 5px!important}
+  #ownerProSuite .pro-tile{padding:8px!important}
+  #ownerProSuite input,#ownerProSuite select,#ownerProSuite textarea{padding:8px!important;margin:3px 0 7px!important;font-size:13px}
+  #ownerProSuite button{padding:9px 10px;font-size:12px}
+  @media(max-width:480px){
+    #ownerProSuite>.pro-card{max-height:320px!important;padding:9px!important}
+    #ownerProSuite #proLiveGames,
+    #ownerProSuite #proWinHistory,
+    #ownerProSuite #proStaffList,
+    #ownerProSuite #proNotices,
+    #ownerProSuite #proAudit{max-height:135px!important}
+    #ownerProSuite #proChart{height:65px!important}
+  }
   </style>
   <section class="pro-card" id="proLive"><h3>🎥 Livekontroll – bingohallen</h3><p class="pro-muted">Spelstatus, dragna nummer och försäljning · uppdateras automatiskt var 30:e sekund</p><button class="secondary" type="button" id="proOpenGameControls">Öppna spelkontroller</button><div id="proLiveGames">Hämtar liveinformation...</div></section>
   <section class="pro-card"><h3>📊 Statistik och rapporter</h3><div class="pro-grid">
