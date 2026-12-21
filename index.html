@@ -251,6 +251,7 @@ header{padding:14px}
 <div class="tabs">
 <button class="tab active" id="playerTab" type="button">Spelare</button>
 <button class="tab" id="ownerTab" type="button">Ägare</button>
+<button class="tab" id="staffTab" type="button">Personal</button>
 </div>
 
 <div id="playerLogin" class="view active">
@@ -273,7 +274,10 @@ header{padding:14px}
 </form>
 <div id="loginMessage" class="message"></div>
 </div>
+<div id="staffLogin" class="view"><h2>Personallogin</h2><form id="staffForm"><label for="staffPin">Din personliga fyrsiffriga PIN</label><input id="staffPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" placeholder="••••" required><button class="primary" id="staffButton" type="submit">Logga in som personal</button></form><div id="staffLoginMessage" class="message"></div></div>
 </div>
+
+<div id="staffPanel" class="view"><div class="toolbar"><div><h2 id="staffWelcome">Personal</h2><span class="muted">Bingo Blåhallen – personalåtkomst</span></div><button class="secondary" id="staffLogoutButton">Logga ut</button></div><div class="stat"><h3>Dina behörigheter</h3><div id="staffPermissions" class="muted"></div><p class="muted">Du kan bara utföra åtgärder som ägaren har gett dig behörighet till. Försök att öppna andra funktioner stoppas av servern.</p></div></div>
 
 <div id="playerPanel" class="view">
 <div class="toolbar">
@@ -470,6 +474,7 @@ const $=id=>document.getElementById(id);
 
 let ownerSessionToken="";
 let playerSessionToken="";
+let staffSessionToken="";
 let players=[];
 let ownerGamesCache=[];
 let ownerClaimsCache=[];
@@ -498,8 +503,10 @@ $("ownerPanel").classList.remove("active");
 $("playerPanel").classList.remove("active");
 $("playerLogin").classList.toggle("active",type==="player");
 $("ownerLogin").classList.toggle("active",type==="owner");
+$("staffLogin").classList.toggle("active",type==="staff");
 $("playerTab").classList.toggle("active",type==="player");
 $("ownerTab").classList.toggle("active",type==="owner");
+$("staffTab").classList.toggle("active",type==="staff");
 $("loginMessage").className="message";
 }
 
@@ -507,6 +514,7 @@ async function api(action,extra={}){
 const body={action,...extra};
 if(ownerSessionToken && action!=="owner_pin_login") body.owner_session_token=ownerSessionToken;
 if(playerSessionToken && action!=="player_login") body.player_session_token=playerSessionToken;
+if(staffSessionToken && action!=="staff_pin_login") body.staff_session_token=staffSessionToken;
 const response=await fetch("https://sjmntdlspdyoixskobda.supabase.co/functions/v1/bingo-api",{
 method:"POST",
 headers:{
@@ -529,6 +537,7 @@ return data;
 
 $("playerTab").onclick=()=>showLogin("player");
 $("ownerTab").onclick=()=>showLogin("owner");
+$("staffTab").onclick=()=>showLogin("staff");
 
 $("playerForm").addEventListener("submit",async e=>{
 e.preventDefault();
@@ -563,6 +572,8 @@ $("login").style.display="block";
 showLogin("player");
 };
 
+$("staffForm").addEventListener("submit",async e=>{e.preventDefault();const pin=$("staffPin").value.trim();if(!/^\\d{4}$/.test(pin)){message($("staffLoginMessage"),"PIN-koden måste vara fyra siffror.","error");return;}const b=$("staffButton");b.disabled=true;b.textContent="Kontrollerar...";try{const data=await api("staff_pin_login",{pin});if(!data.session_token||!data.staff)throw new Error("Ogiltigt svar från servern.");staffSessionToken=data.session_token;$("staffPin").value="";$("login").style.display="none";$("staffPanel").classList.add("active");$("staffWelcome").textContent="Hej, "+data.staff.display_name+"!";const labels={games:"Spelkontroll",players:"Spelare",wins:"Vinster",reports:"Rapporter",settings:"Inställningar"};$("staffPermissions").innerHTML=Object.entries(labels).filter(([k])=>data.staff.permissions?.[k]===true).map(([,v])=>"<p>✓ "+v+"</p>").join("")||"Inga behörigheter tilldelade. Kontakta ägaren."; }catch(err){message($("staffLoginMessage"),err.message,"error");}finally{b.disabled=false;b.textContent="Logga in som personal";}});
+$("staffLogoutButton").onclick=async()=>{try{await api("staff_logout");}catch(e){}staffSessionToken="";$("staffPanel").classList.remove("active");$("login").style.display="block";showLogin("staff");};
 $("ownerForm").addEventListener("submit",async e=>{
 e.preventDefault();
 
