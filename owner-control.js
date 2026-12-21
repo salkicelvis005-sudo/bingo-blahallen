@@ -16,7 +16,7 @@ export function initOwnerControl(api, $, escapeHtml) {
   #ownerProSuite .pro-bar{width:100%;max-width:34px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#6de4bf,#277aff);box-shadow:0 5px 16px #267cff55}
   @media(max-width:480px){#ownerProSuite .pro-card{padding:12px}#ownerProSuite .pro-row{align-items:flex-start}}
   </style>
-  <section class="pro-card" id="proLive"><h3>🎥 Livekontroll – bingohallen</h3><p class="pro-muted">Spelstatus, dragna nummer och försäljning</p><div id="proLiveGames">Hämtar liveinformation...</div></section>
+  <section class="pro-card" id="proLive"><h3>🎥 Livekontroll – bingohallen</h3><p class="pro-muted">Spelstatus, dragna nummer och försäljning · uppdateras automatiskt var 30:e sekund</p><button class="secondary" type="button" id="proOpenGameControls">Öppna spelkontroller</button><div id="proLiveGames">Hämtar liveinformation...</div></section>
   <section class="pro-card"><h3>📊 Statistik och rapporter</h3><div class="pro-grid">
    <div class="pro-tile"><small class="pro-muted">Sålda brickor</small><h2 id="proTickets">—</h2></div>
    <div class="pro-tile"><small class="pro-muted">Vinstanmälningar</small><h2 id="proWins">—</h2></div>
@@ -51,7 +51,7 @@ export function initOwnerControl(api, $, escapeHtml) {
       const audit=await api("list_owner_audit");el("proAudit").innerHTML=(audit.events||[]).length?audit.events.slice(0,25).map(x=>'<div class="pro-row"><span><b>'+escapeHtml(x.action)+'</b><br><small>'+escapeHtml(x.target_type||"system")+' · '+new Date(x.created_at).toLocaleString("sv-SE")+'</small></span><small>'+escapeHtml(x.actor)+'</small></div>').join(""):"<p class='pro-muted'>Inga händelser ännu.</p>";
     }catch(e){el("proLiveGames").textContent="Kunde inte hämta data: "+e.message;}
   }
-  el("proRefresh").onclick=refresh;
+  el("proRefresh").onclick=refresh;\n  el("proOpenGameControls").onclick=()=>document.getElementById("ownerGamesSection")?.scrollIntoView({behavior:"smooth",block:"start"});\n  setInterval(()=>{if(root.isConnected&&root.closest("#ownerPanel")?.classList.contains("active"))refresh();},30000);
   el("proStaffSave").onclick=async()=>{try{const permissions={games:el("proPermGames").checked,players:el("proPermPlayers").checked,wins:el("proPermWins").checked,reports:el("proPermReports").checked,settings:el("proPermSettings").checked};await api("save_owner_staff",{display_name:el("proStaffName").value,email:el("proStaffEmail").value,role:el("proStaffRole").value,permissions});el("proStaffName").value="";el("proStaffEmail").value="";msg("proStaffMsg","Personalpost sparad. Separat inloggning är ännu inte aktiverad.");await refresh();}catch(e){msg("proStaffMsg",e.message,false);}};
   el("proNoticeSave").onclick=async()=>{try{await api("create_owner_notification",{title:el("proNoticeTitle").value,message:el("proNoticeText").value,severity:el("proNoticeSeverity").value});el("proNoticeTitle").value="";el("proNoticeText").value="";msg("proNoticeMsg","Notifikationen sparades.");await refresh();}catch(e){msg("proNoticeMsg",e.message,false);}};
   root.addEventListener("click",async e=>{const s=e.target.closest("[data-staff]");if(s){try{await api("set_owner_staff_status",{staff_id:s.dataset.staff,active:s.dataset.active==="true"});await refresh();}catch(x){alert(x.message);}return;}const n=e.target.closest("[data-read]");if(n){try{await api("mark_owner_notification_read",{notification_id:n.dataset.read});await refresh();}catch(x){alert(x.message);}}});
