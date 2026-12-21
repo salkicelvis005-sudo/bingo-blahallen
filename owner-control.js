@@ -69,6 +69,55 @@ export function initOwnerControl(api, $, escapeHtml) {
     #ownerProSuite #proAudit{max-height:135px!important}
     #ownerProSuite #proChart{height:65px!important}
   }
+
+  /* Statistics card: clean chart layout without text/bar overlap */
+  #ownerProSuite>section.pro-card:nth-of-type(2){
+    max-height:none!important;
+    overflow:visible!important;
+    padding:12px!important;
+  }
+  #ownerProSuite #proChart{
+    height:112px!important;
+    min-height:112px;
+    display:grid;
+    grid-template-columns:repeat(7,minmax(0,1fr));
+    align-items:end;
+    gap:6px;
+    padding:8px 2px 2px;
+    margin:6px 0;
+    overflow:hidden;
+  }
+  #ownerProSuite #proChart .pro-barcol{
+    min-width:0;
+    height:100%;
+    justify-content:end;
+    gap:4px;
+  }
+  #ownerProSuite #proChart .pro-bar{
+    width:min(25px,75%);
+    max-height:58px;
+    min-height:3px;
+  }
+  #ownerProSuite #proChart small{
+    font-size:10px;
+    line-height:1.1;
+    white-space:nowrap;
+  }
+  #ownerProSuite>section.pro-card:nth-of-type(2)>p{
+    position:static!important;
+    margin:5px 0 8px!important;
+    line-height:1.3;
+  }
+  #ownerProSuite #proExport{
+    display:block;
+    width:100%;
+    margin-top:7px;
+  }
+  @media(max-width:480px){
+    #ownerProSuite>section.pro-card:nth-of-type(2){max-height:none!important}
+    #ownerProSuite #proChart{height:105px!important;min-height:105px}
+    #ownerProSuite #proChart .pro-bar{max-height:52px}
+  }
   </style>
   <section class="pro-card" id="proLive"><h3>🎥 Livekontroll – bingohallen</h3><p class="pro-muted">Spelstatus, dragna nummer och försäljning · uppdateras automatiskt var 30:e sekund</p><button class="secondary" type="button" id="proOpenGameControls">Öppna spelkontroller</button><div id="proLiveGames">Hämtar liveinformation...</div></section>
   <section class="pro-card"><h3>📊 Statistik och rapporter</h3><div class="pro-grid">
