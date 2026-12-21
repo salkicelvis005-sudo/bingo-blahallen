@@ -460,7 +460,7 @@ Bingo Blåhallen · Virtuella saldon utan kontantvärde
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
 let ownerControlModulePromise;
 async function initOwnerControl(api, $, escapeHtml) {
-  ownerControlModulePromise ||= import("./owner-control.js?v=10");
+  ownerControlModulePromise ||= import("./owner-control.js?v=11");
   const module = await ownerControlModulePromise;
   return module.initOwnerControl(api, $, escapeHtml);
 }
