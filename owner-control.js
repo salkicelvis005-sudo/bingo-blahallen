@@ -32,7 +32,7 @@ export function initOwnerControl(api, $, escapeHtml) {
   <section class="pro-card"><h3>🏆 Vinsthistorik och kontroll</h3><div class="pro-grid"><div class="pro-tile">Väntar <h2 id="proPending">—</h2></div><div class="pro-tile">Godkända <h2 id="proApproved">—</h2></div><div class="pro-tile">Avvisade <h2 id="proRejected">—</h2></div></div><div id="proWinHistory"></div></section>
   <section class="pro-card"><h3>🛡️ Notifikationer och säkerhetscenter</h3><input id="proNoticeTitle" maxlength="120" placeholder="Rubrik"><select id="proNoticeSeverity"><option value="info">Information</option><option value="success">Klart</option><option value="warning">Varning</option><option value="critical">Kritisk</option></select><textarea id="proNoticeText" maxlength="1000" rows="2" placeholder="Intern notifikation"></textarea><button class="secondary" id="proNoticeSave">Skapa notifikation</button><div id="proNoticeMsg"></div><h4>Notifikationer</h4><div id="proNotices"></div><h4>Senaste säkerhetshändelser</h4><div id="proAudit"></div><p class="pro-muted">Loggen registrerar ändringar via de nya ägarfunktionerna.</p></section>
   <button class="secondary" id="proRefresh">↻ Uppdatera professionellt kontrollcenter</button>`;
-  const dashboard=$(".owner-dashboard");
+  const dashboard=document.querySelector(".owner-dashboard");
   if(dashboard) dashboard.appendChild(root);
   const el=id=>document.getElementById(id);
   const msg=(id,t,ok=true)=>{el(id).textContent=t;el(id).style.color=ok?"#8ef0b9":"#ffaaaa";};
