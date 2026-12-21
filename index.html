@@ -454,6 +454,7 @@ Bingo Blåhallen · Virtuella saldon utan kontantvärde
 
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
+import {initOwnerControl} from "./owner-control.js";
 
 const supabase=createClient(
 "https://sjmntdlspdyoixskobda.supabase.co",
@@ -586,6 +587,7 @@ await loadPlayers();
 await loadOwnerGames();
 await loadOwnerClaims();
 await loadOwnerCasinoStats();
+initOwnerControl(api, $, escapeHtml);
 
 }catch(err){
 message($("loginMessage"),err.message,"error");
@@ -1033,7 +1035,7 @@ b.disabled=false;
 };
 
 $("refreshButton").onclick=loadPlayers;
-$("ownerDashboardRefresh").onclick=async()=>{await Promise.all([loadPlayers(),loadOwnerGames(),loadOwnerClaims(),loadOwnerCasinoStats()]);};
+$("ownerDashboardRefresh").onclick=async()=>{await Promise.all([loadPlayers(),loadOwnerGames(),loadOwnerClaims(),loadOwnerCasinoStats()]);await initOwnerControl(api, $, escapeHtml);};
 $("ownerCasinoRefresh").onclick=loadOwnerCasinoStats;
 $("ownerPanel").addEventListener("click",e=>{const b=e.target.closest("[data-owner-jump]");if(!b)return;$(b.dataset.ownerJump)?.scrollIntoView({behavior:"smooth",block:"start"});});
 $("playerSearch").addEventListener("input",renderPlayers);
