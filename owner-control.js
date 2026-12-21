@@ -1,0 +1,60 @@
+export function initOwnerControl(api, $, escapeHtml) {
+  if (document.getElementById("ownerProSuite")) return;
+  const root=document.createElement("div");
+  root.id="ownerProSuite";
+  root.innerHTML=`
+  <style>
+  #ownerProSuite{display:grid;gap:14px;margin:16px 0}
+  #ownerProSuite .pro-card{padding:16px;border:1px solid #78aef055;border-radius:17px;background:linear-gradient(145deg,#173b68,#081a35);box-shadow:0 16px 34px #0006,inset 0 1px #ffffff20}
+  #ownerProSuite .pro-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}
+  #ownerProSuite .pro-tile{background:#ffffff0b;border:1px solid #ffffff17;border-radius:12px;padding:12px}
+  #ownerProSuite .pro-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #ffffff18;font-size:13px}
+  #ownerProSuite input,#ownerProSuite select,#ownerProSuite textarea{width:100%;margin:5px 0 10px;padding:11px;border-radius:9px;border:1px solid #5276a4;background:#071a38;color:#fff}
+  #ownerProSuite .pro-muted{color:#a9bfdf;font-size:12px}
+  #ownerProSuite .pro-bars{height:150px;display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end}
+  #ownerProSuite .pro-barcol{height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:5px}
+  #ownerProSuite .pro-bar{width:100%;max-width:34px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#6de4bf,#277aff);box-shadow:0 5px 16px #267cff55}
+  @media(max-width:480px){#ownerProSuite .pro-card{padding:12px}#ownerProSuite .pro-row{align-items:flex-start}}
+  </style>
+  <section class="pro-card" id="proLive"><h3>🎥 Livekontroll – bingohallen</h3><p class="pro-muted">Spelstatus, dragna nummer och försäljning</p><div id="proLiveGames">Hämtar liveinformation...</div></section>
+  <section class="pro-card"><h3>📊 Statistik och rapporter</h3><div class="pro-grid">
+   <div class="pro-tile"><small class="pro-muted">Sålda brickor</small><h2 id="proTickets">—</h2></div>
+   <div class="pro-tile"><small class="pro-muted">Vinstanmälningar</small><h2 id="proWins">—</h2></div>
+   <div class="pro-tile"><small class="pro-muted">Transaktioner</small><h2 id="proTransactions">—</h2></div>
+   <div class="pro-tile"><small class="pro-muted">Casinorundor</small><h2 id="proCasino">—</h2></div>
+  </div><h4>Aktivitet senaste 7 dagarna</h4><div class="pro-bars" id="proChart"></div><p class="pro-muted">Staplar visar brickköp + casinorundor per dag.</p><button class="secondary" id="proExport">⬇ Exportera rapport (CSV)</button></section>
+  <section class="pro-card"><h3>👥 Personal och behörigheter</h3><p class="pro-muted">Personalregister med arbetsroller och behörighetsprofiler. Separat personalinloggning är ännu inte aktiverad.</p>
+   <div class="pro-grid"><input id="proStaffName" placeholder="Namn"><input id="proStaffEmail" type="email" placeholder="E-postadress"></div>
+   <select id="proStaffRole"><option value="manager">Hallansvarig</option><option value="moderator" selected>Spelmoderator</option><option value="support">Spelarservice</option><option value="viewer">Endast läsning</option></select>
+   <div class="pro-grid"><label><input type="checkbox" id="proPermGames" checked> Spelkontroll</label><label><input type="checkbox" id="proPermPlayers" checked> Spelare</label><label><input type="checkbox" id="proPermWins" checked> Vinster</label><label><input type="checkbox" id="proPermReports"> Rapporter</label><label><input type="checkbox" id="proPermSettings"> Inställningar</label></div>
+   <button class="primary" id="proStaffSave">＋ Lägg till personal</button><div id="proStaffMsg"></div><div id="proStaffList">Laddar personal...</div>
+  </section>
+  <section class="pro-card"><h3>🏆 Vinsthistorik och kontroll</h3><div class="pro-grid"><div class="pro-tile">Väntar <h2 id="proPending">—</h2></div><div class="pro-tile">Godkända <h2 id="proApproved">—</h2></div><div class="pro-tile">Avvisade <h2 id="proRejected">—</h2></div></div><div id="proWinHistory"></div></section>
+  <section class="pro-card"><h3>🛡️ Notifikationer och säkerhetscenter</h3><input id="proNoticeTitle" maxlength="120" placeholder="Rubrik"><select id="proNoticeSeverity"><option value="info">Information</option><option value="success">Klart</option><option value="warning">Varning</option><option value="critical">Kritisk</option></select><textarea id="proNoticeText" maxlength="1000" rows="2" placeholder="Intern notifikation"></textarea><button class="secondary" id="proNoticeSave">Skapa notifikation</button><div id="proNoticeMsg"></div><h4>Notifikationer</h4><div id="proNotices"></div><h4>Senaste säkerhetshändelser</h4><div id="proAudit"></div><p class="pro-muted">Loggen registrerar ändringar via de nya ägarfunktionerna.</p></section>
+  <button class="secondary" id="proRefresh">↻ Uppdatera professionellt kontrollcenter</button>`;
+  const dashboard=$(".owner-dashboard");
+  if(dashboard) dashboard.appendChild(root);
+  const el=id=>document.getElementById(id);
+  const msg=(id,t,ok=true)=>{el(id).textContent=t;el(id).style.color=ok?"#8ef0b9":"#ffaaaa";};
+  function renderStaff(rows){el("proStaffList").innerHTML=rows.length?rows.map(s=>'<div class="pro-row"><span><b>'+escapeHtml(s.display_name)+'</b><br><small>'+escapeHtml(s.email)+' · '+escapeHtml(({manager:"Hallansvarig",moderator:"Spelmoderator",support:"Spelarservice",viewer:"Endast läsning"})[s.role]||s.role)+'</small></span><button class="'+(s.active?"danger":"secondary")+'" data-staff="'+s.id+'" data-active="'+(!s.active)+'">'+(s.active?"Inaktivera":"Aktivera")+'</button></div>').join(""):"<p class='pro-muted'>Ingen personal registrerad.</p>";}
+  function renderNotices(rows){el("proNotices").innerHTML=rows.length?rows.map(n=>'<div class="pro-row"><span><b>'+escapeHtml(n.title)+'</b><br><small>'+escapeHtml(n.message)+' · '+new Date(n.created_at).toLocaleString("sv-SE")+'</small></span><button class="secondary" data-read="'+n.id+'" '+(n.read_at?"disabled":"")+'>'+(n.read_at?"Läst":"Markera läst")+'</button></div>').join(""):"<p class='pro-muted'>Inga notifikationer.</p>";}
+  async function refresh(){
+    try{
+      const d=await api("owner_control_overview");
+      el("proLiveGames").innerHTML=(d.games||[]).length?d.games.map(g=>{const state=g.status==="running"?(g.bingo_paused?"Pausat":"Pågår"):g.status==="setup"?"Förbereds":g.status==="finished"?"Avslutat":g.status;return '<div class="pro-tile" style="margin:8px 0"><div class="pro-row"><b>'+escapeHtml(g.name)+'</b><strong style="color:'+(g.status==="running"&&!g.bingo_paused?"#70e5a5":"#ffd77b")+'">'+escapeHtml(state)+'</strong></div><p class="pro-muted">Dragna nummer '+Number(g.draw_count||0)+'/75 · Senaste '+(g.last_number??"—")+' · Försäljning '+(g.sales_open?"öppen":"stängd")+'</p><div style="height:6px;background:#06152c;border-radius:8px"><div style="height:6px;width:'+Math.min(100,Number(g.draw_count||0)/75*100)+'%;background:linear-gradient(90deg,#267cff,#67e5c1);border-radius:8px"></div></div></div>';}).join(""):"<p class='pro-muted'>Inga bingospel ännu.</p>";
+      el("proTickets").textContent=d.tickets_count||0;el("proWins").textContent=(d.claims||[]).length;el("proTransactions").textContent=(d.transactions||[]).length;el("proCasino").textContent=(d.casino||[]).length;
+      const days=d.days||[],max=Math.max(1,...days.map(x=>Number(x.tickets||0)+Number(x.casino_rounds||0)));
+      el("proChart").innerHTML=days.map(x=>{const n=Number(x.tickets||0)+Number(x.casino_rounds||0),height=Math.max(5,n/max*105);return '<div class="pro-barcol"><small class="pro-muted">'+n+'</small><div class="pro-bar" style="height:'+height+'px" title="Brickor '+x.tickets+' · Casino '+x.casino_rounds+'"></div><small class="pro-muted">'+escapeHtml(x.label)+'</small></div>';}).join("");
+      const claims=d.claims||[];el("proPending").textContent=claims.filter(x=>x.status==="pending").length;el("proApproved").textContent=claims.filter(x=>x.status==="approved").length;el("proRejected").textContent=claims.filter(x=>x.status==="rejected").length;
+      el("proWinHistory").innerHTML=claims.length?claims.slice(0,35).map(c=>'<div class="pro-row"><span><b>'+escapeHtml(c.players?.display_name||"Spelare")+'</b><br><small>'+escapeHtml(c.games?.name||"Bingo")+" · "+Number(c.row_number)+" rad · "+new Date(c.created_at).toLocaleString("sv-SE")+'</small></span><strong>'+escapeHtml(c.status)+' · '+Number(c.payout_amount||0)+' p</strong></div>').join(""):"<p class='pro-muted'>Ingen vinsthistorik.</p>";
+      renderStaff(d.staff||[]);renderNotices(d.notifications||[]);
+      const audit=await api("list_owner_audit");el("proAudit").innerHTML=(audit.events||[]).length?audit.events.slice(0,25).map(x=>'<div class="pro-row"><span><b>'+escapeHtml(x.action)+'</b><br><small>'+escapeHtml(x.target_type||"system")+' · '+new Date(x.created_at).toLocaleString("sv-SE")+'</small></span><small>'+escapeHtml(x.actor)+'</small></div>').join(""):"<p class='pro-muted'>Inga händelser ännu.</p>";
+    }catch(e){el("proLiveGames").textContent="Kunde inte hämta data: "+e.message;}
+  }
+  el("proRefresh").onclick=refresh;
+  el("proStaffSave").onclick=async()=>{try{const permissions={games:el("proPermGames").checked,players:el("proPermPlayers").checked,wins:el("proPermWins").checked,reports:el("proPermReports").checked,settings:el("proPermSettings").checked};await api("save_owner_staff",{display_name:el("proStaffName").value,email:el("proStaffEmail").value,role:el("proStaffRole").value,permissions});el("proStaffName").value="";el("proStaffEmail").value="";msg("proStaffMsg","Personalpost sparad. Separat inloggning är ännu inte aktiverad.");await refresh();}catch(e){msg("proStaffMsg",e.message,false);}};
+  el("proNoticeSave").onclick=async()=>{try{await api("create_owner_notification",{title:el("proNoticeTitle").value,message:el("proNoticeText").value,severity:el("proNoticeSeverity").value});el("proNoticeTitle").value="";el("proNoticeText").value="";msg("proNoticeMsg","Notifikationen sparades.");await refresh();}catch(e){msg("proNoticeMsg",e.message,false);}};
+  root.addEventListener("click",async e=>{const s=e.target.closest("[data-staff]");if(s){try{await api("set_owner_staff_status",{staff_id:s.dataset.staff,active:s.dataset.active==="true"});await refresh();}catch(x){alert(x.message);}return;}const n=e.target.closest("[data-read]");if(n){try{await api("mark_owner_notification_read",{notification_id:n.dataset.read});await refresh();}catch(x){alert(x.message);}}});
+  el("proExport").onclick=async()=>{try{const d=await api("owner_control_overview"),rows=[["Datum","Bingobrickor","Casinorundor"],...(d.days||[]).map(x=>[x.date,x.tickets,x.casino_rounds])],csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\n"),url=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="bingo-blahallen-rapport.csv";a.click();URL.revokeObjectURL(url);}catch(e){alert(e.message);}};
+  refresh();
+}
