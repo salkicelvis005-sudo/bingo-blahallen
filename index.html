@@ -207,6 +207,23 @@ header{padding:14px}
  #casinoSection *,#casinoSection *:before{animation:none!important;transition:none!important}
 }
 
+
+#casinoSection .aurora-paytable{margin-top:12px;padding:14px;border:1px solid #6f9fe0;border-radius:16px;background:radial-gradient(ellipse at 50% 0%,#263d75 0%,#101d43 48%,#07142e 100%);box-shadow:inset 0 1px 0 #ffffff35,0 14px 28px #0008;color:#f5f7ff}
+#casinoSection .aurora-brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+#casinoSection .aurora-brand>span:first-child{font-size:34px;filter:drop-shadow(0 0 12px #8abfff)}
+#casinoSection .aurora-brand strong{display:block;font-size:17px;letter-spacing:1.2px;color:#ffe7a4}
+#casinoSection .aurora-brand small{display:block;color:#a9c5ef;font-size:10px;letter-spacing:2px;margin-top:3px}
+#casinoSection .aurora-live{margin-left:auto;font-size:9px!important;color:#b9f4dc!important;border:1px solid #57bd9a;border-radius:20px;padding:5px 7px;white-space:nowrap}
+#casinoSection .aurora-reels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:10px;border-radius:14px;background:linear-gradient(180deg,#07152d,#1b315b);border:1px solid #7899c8;box-shadow:inset 0 5px 12px #0009,0 8px 16px #0007;perspective:500px}
+#casinoSection .aurora-reels span{display:grid;place-items:center;min-height:62px;border-radius:9px;background:linear-gradient(145deg,#fff,#b9c9e2 65%,#788cac);color:#15233d;font-size:clamp(25px,7vw,37px);text-shadow:0 2px 2px #fff;box-shadow:inset 0 2px 3px #fff,0 5px 0 #52698c,0 8px 9px #0008;transform:rotateX(4deg)}
+#casinoSection .aurora-reels.spinning span{animation:auroraFlip .16s linear infinite}
+@keyframes auroraFlip{0%{transform:rotateX(0) scaleY(1);filter:blur(0)}50%{transform:rotateX(75deg) scaleY(.55);filter:blur(1px)}100%{transform:rotateX(0) scaleY(1);filter:blur(0)}}
+#casinoSection .aurora-bonus-strip{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:12px;padding:10px;border-radius:10px;background:linear-gradient(90deg,#65421d,#b17a2e,#65421d);color:#fff1c8;font-size:11px;font-weight:800}
+#casinoSection .aurora-paylines{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+#casinoSection .aurora-paylines div{display:flex;justify-content:space-between;gap:6px;padding:8px;border-radius:8px;background:#ffffff0d;border:1px solid #ffffff19;font-size:11px}
+#casinoSection .aurora-paylines b{color:#ffe49a}
+@media(prefers-reduced-motion:reduce){#casinoSection .aurora-reels.spinning span{animation:none}}
+
 </style>
 </head>
 <body>
@@ -297,6 +314,14 @@ header{padding:14px}
     <p class="muted" style="font-size:12px;margin:8px 0 0">Två lika eller olika symboler ger ingen vinst. Visad vinst är utöver insatsen.</p>
   </div>
 
+  <div id="auroraPaytable" class="hidden aurora-paytable">
+    <div class="aurora-brand"><span>🌌</span><div><strong>AURORA FORTUNE</strong><small>5 HJUL · BONUSJAKT</small></div><span class="aurora-live">VIRTUELLA POÄNG</span></div>
+    <p class="muted" style="font-size:12px">Fem hjul. Tre eller fler lika från vänster ger linjevinst. 🎁-symboler var som helst startar bonusutbetalning.</p>
+    <div class="aurora-reels" id="auroraReels" aria-live="polite"><span>🍒</span><span>⭐</span><span>💎</span><span>🔔</span><span>7️⃣</span></div>
+    <div class="aurora-bonus-strip"><span>🎁 BONUS</span><span>3 symboler: 5× · 4: 15× · 5: 50×</span></div>
+    <div class="aurora-paylines"><div><span>Tre lika</span><b>3×</b></div><div><span>Fyra lika</span><b>8×</b></div><div><span>Fem lika</span><b>25×</b></div><div><span>Tre / fyra / fem 7️⃣</span><b>10× / 30× / 100×</b></div></div>
+    <p class="muted" style="font-size:11px;margin:8px 0 0">Vinster visas som nettovinst efter att insatsen dragits. Bonusen ingår i samma runda. Endast virtuella poäng.</p>
+  </div>
   <div id="videoPokerPanel" class="hidden" style="margin-top:12px;background:linear-gradient(145deg,#07543e,#073629);border:1px solid #62ad83;border-radius:14px;padding:14px">
     <strong style="color:#ffe7a4">🃏 VIDEO POKER · JACKS OR BETTER</strong>
     <p class="muted" style="font-size:12px;margin:5px 0 12px">Dela ut fem kort. Tryck på korten du vill behålla och byt resten.</p>
@@ -1028,8 +1053,9 @@ function updateCasinoControls(){
   $("rouletteBoardWrap").classList.toggle("hidden",selectedCasinoGame!=="roulette");
   $("slotsPaytable").classList.toggle("hidden",selectedCasinoGame!=="slots");
   $("videoPokerPanel").classList.toggle("hidden",selectedCasinoGame!=="video_poker");
+  $("auroraPaytable").classList.toggle("hidden",selectedCasinoGame!=="aurora_slots");
   document.querySelectorAll("[data-casino-game]").forEach(b=>b.classList.toggle("selected",b.dataset.casinoGame===selectedCasinoGame));
-  const names={slots:"🎰 SNURRA HJULEN",roulette:"🎡 SNURRA RULETTEN",blackjack:"🂡 STARTA BLACKJACK",video_poker:videoPokerSessionId?"🃏 BYT KORT":"🃏 DEALA KORT"};
+  const names={slots:"🎰 SNURRA HJULEN",aurora_slots:"🌌 SNURRA AURORA",roulette:"🎡 SNURRA RULETTEN",blackjack:"🂡 STARTA BLACKJACK",video_poker:videoPokerSessionId?"🃏 BYT KORT":"🃏 DEALA KORT"};
   $("casinoPlayButton").textContent=names[selectedCasinoGame]||"SPELA";
 }
 document.querySelectorAll("[data-casino-game]").forEach(b=>b.addEventListener("click",()=>{selectedCasinoGame=b.dataset.casinoGame;blackjackSessionId=null;updateCasinoControls();$("casinoMessage").className="message";}));
@@ -1124,7 +1150,7 @@ function renderCasinoHistory(rows){
     const symbols=(r.result&&r.result.symbols)?r.result.symbols.join(" "):"";
     const detail=symbols?'<br><span class="muted">'+escapeHtml(symbols)+'</span>':"";
     const outcome=r.game_type==="slots"?(Number(r.payout)>0?"Vinst +"+Number(r.payout)+" p":"−"+Number(r.bet)+" p"):(Number(r.payout)>0?"Utbetalt "+Number(r.payout)+" p (netto "+(Number(r.payout)-Number(r.bet)>=0?"+":"")+(Number(r.payout)-Number(r.bet))+")":"−"+Number(r.bet)+" p");
-    return '<div class="casino-history-row"><span>'+escapeHtml(casinoGameName(r.game_type))+' · Insats '+Number(r.bet)+' p'+detail+'</span><strong style="color:'+(Number(r.payout)>=Number(r.bet)?'#83e7ad':'#ffb4b4')+'">'+outcome+'</strong></div>';
+    return '<div class="casino-history-row"><span>'+escapeHtml(r.choice==="aurora_bonus"?"Aurora Bonus":casinoGameName(r.game_type))+' · Insats '+Number(r.bet)+' p'+detail+'</span><strong style="color:'+(Number(r.payout)>=Number(r.bet)?'#83e7ad':'#ffb4b4')+'">'+outcome+'</strong></div>';
   }).join(""):"Inga casinospel ännu.";
 }
 async function loadCasinoHistory(){
@@ -1186,10 +1212,11 @@ $("casinoPlayButton").onclick=async()=>{
       if(d.game.status==="finished")await loadCasinoHistory();
       return;
     }
-    const d=selectedCasinoGame==="roulette"?await casinoApi("roulette_spin"):await casinoApi("casino_play",{game_type:selectedCasinoGame,bet,choice});
+    const d=selectedCasinoGame==="roulette"?await casinoApi("roulette_spin"):selectedCasinoGame==="aurora_slots"?await casinoApi("aurora_slots_play",{bet}):await casinoApi("casino_play",{game_type:selectedCasinoGame,bet,choice});
     const r=d.round,result=r.result||{};$("playerBalance").textContent=Number(r.balance||0).toFixed(0)+" poäng";
     let visual="";
     if(selectedCasinoGame==="slots")visual='<div class="casino-symbols">'+(result.symbols||[]).map(escapeHtml).join(" ")+'</div>';
+    else if(selectedCasinoGame==="aurora_slots"){const reel=$("auroraReels");reel.classList.add("spinning");const symbols=result.symbols||[];await new Promise(resolve=>setTimeout(resolve,850));reel.classList.remove("spinning");reel.innerHTML=symbols.map(s=>'<span>'+escapeHtml(s)+'</span>').join("");visual='<div class="aurora-reels">'+symbols.map(s=>'<span>'+escapeHtml(s)+'</span>').join("")+'</div>';const bonus=Number(result.scatter_count||0);const matches=Number(result.matches||0);const detail=[];if(matches>=3)detail.push(matches+" lika i rad · "+Number(result.line_multiplier)+"×");if(bonus>=3)detail.push(bonus+" bonus-symboler 🎁 · "+Number(result.bonus_multiplier)+"×");visual+='<p style="color:#ffe7a4;font-weight:800">'+(detail.length?detail.join(" · "):"Ingen bonus den här rundan")+'</p>';}
     else if(selectedCasinoGame==="roulette"){
       const color=result.color==="red"?"#bd2637":result.color==="green"?"#13834d":"#171d25";
       visual='<div class="roulette-result-number" style="background:'+color+'">'+result.number+'</div><p style="font-weight:800">'+(result.color==="red"?"RÖTT":result.color==="black"?"SVART":"GRÖNT")+'</p><div style="text-align:left;margin-top:12px">'+(result.bets||[]).map(x=>'<div class="casino-history-row"><span>'+escapeHtml(rouletteLabel(x.choice))+' · '+x.bet+' p</span><strong style="color:'+(x.won?'#83e7ad':'#ffb4b4')+'">'+(x.won?'Vinst +'+Math.max(0,Number(x.payout||0)-Number(x.bet||0))+' p':'Ingen vinst')+'</strong></div>').join("")+'</div>';
