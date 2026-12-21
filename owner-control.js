@@ -15,6 +15,23 @@ export function initOwnerControl(api, $, escapeHtml) {
   #ownerProSuite .pro-barcol{height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:5px}
   #ownerProSuite .pro-bar{width:100%;max-width:34px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#6de4bf,#277aff);box-shadow:0 5px 16px #267cff55}
   @media(max-width:480px){#ownerProSuite .pro-card{padding:12px}#ownerProSuite .pro-row{align-items:flex-start}}
+  #ownerProSuite #proLiveGames{max-height:300px;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+  #ownerProSuite #proLiveGames .pro-tile{padding:8px;margin:6px 0!important}
+  #ownerProSuite #proLiveGames .pro-row{padding:3px 0}
+  #ownerProSuite #proLiveGames p{margin:6px 0;font-size:12px}
+  #ownerProSuite #proWinHistory{max-height:300px;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+  #ownerProSuite #proWinHistory .pro-row{padding:7px 0}
+  #ownerProSuite #proWinHistory small{font-size:11px}
+  #ownerProSuite .pro-card h3{font-size:17px;margin:2px 0 10px}
+  #ownerProSuite .pro-card h4{font-size:13px;margin:10px 0 6px}
+  #ownerProSuite .pro-grid h2{font-size:24px;margin:5px 0}
+  #ownerProSuite .pro-tabs button{min-width:0;white-space:normal;line-height:1.15}
+  @media(max-width:480px){
+    #ownerProSuite #proLiveGames{max-height:260px}
+    #ownerProSuite #proWinHistory{max-height:260px}
+    #ownerProSuite .pro-card{padding:10px}
+    #ownerProSuite .pro-tabs button{font-size:10px!important;padding:9px 2px!important}
+  }
   </style>
   <section class="pro-card" id="proLive"><h3>🎥 Livekontroll – bingohallen</h3><p class="pro-muted">Spelstatus, dragna nummer och försäljning · uppdateras automatiskt var 30:e sekund</p><button class="secondary" type="button" id="proOpenGameControls">Öppna spelkontroller</button><div id="proLiveGames">Hämtar liveinformation...</div></section>
   <section class="pro-card"><h3>📊 Statistik och rapporter</h3><div class="pro-grid">
