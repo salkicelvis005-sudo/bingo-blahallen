@@ -4,14 +4,14 @@ export function initOwnerControl(api, $, escapeHtml) {
   root.id="ownerProSuite";
   root.innerHTML=`
   <style>
-  #ownerProSuite{display:grid;gap:14px;margin:16px 0}
-  #ownerProSuite .pro-card{padding:16px;border:1px solid #78aef055;border-radius:17px;background:linear-gradient(145deg,#173b68,#081a35);box-shadow:0 16px 34px #0006,inset 0 1px #ffffff20}
-  #ownerProSuite .pro-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}
-  #ownerProSuite .pro-tile{background:#ffffff0b;border:1px solid #ffffff17;border-radius:12px;padding:12px}
+  #ownerProSuite{display:grid;gap:9px;margin:12px 0}
+  #ownerProSuite .pro-card{padding:12px;border:1px solid #78aef055;border-radius:17px;background:linear-gradient(145deg,#173b68,#081a35);box-shadow:0 16px 34px #0006,inset 0 1px #ffffff20}
+  #ownerProSuite .pro-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:7px}
+  #ownerProSuite .pro-tile{background:#ffffff0b;border:1px solid #ffffff17;border-radius:10px;padding:9px}
   #ownerProSuite .pro-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #ffffff18;font-size:13px}
   #ownerProSuite input,#ownerProSuite select,#ownerProSuite textarea{width:100%;margin:5px 0 10px;padding:11px;border-radius:9px;border:1px solid #5276a4;background:#071a38;color:#fff}
   #ownerProSuite .pro-muted{color:#a9bfdf;font-size:12px}
-  #ownerProSuite .pro-bars{height:150px;display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end}
+  #ownerProSuite .pro-bars{height:105px;display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end}
   #ownerProSuite .pro-barcol{height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:5px}
   #ownerProSuite .pro-bar{width:100%;max-width:34px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#6de4bf,#277aff);box-shadow:0 5px 16px #267cff55}
   @media(max-width:480px){#ownerProSuite .pro-card{padding:12px}#ownerProSuite .pro-row{align-items:flex-start}}
@@ -32,6 +32,22 @@ export function initOwnerControl(api, $, escapeHtml) {
   <section class="pro-card"><h3>🏆 Vinsthistorik och kontroll</h3><div class="pro-grid"><div class="pro-tile">Väntar <h2 id="proPending">—</h2></div><div class="pro-tile">Godkända <h2 id="proApproved">—</h2></div><div class="pro-tile">Avvisade <h2 id="proRejected">—</h2></div></div><div id="proWinHistory"></div></section>
   <section class="pro-card"><h3>🛡️ Notifikationer och säkerhetscenter</h3><input id="proNoticeTitle" maxlength="120" placeholder="Rubrik"><select id="proNoticeSeverity"><option value="info">Information</option><option value="success">Klart</option><option value="warning">Varning</option><option value="critical">Kritisk</option></select><textarea id="proNoticeText" maxlength="1000" rows="2" placeholder="Intern notifikation"></textarea><button class="secondary" id="proNoticeSave">Skapa notifikation</button><div id="proNoticeMsg"></div><h4>Notifikationer</h4><div id="proNotices"></div><h4>Senaste säkerhetshändelser</h4><div id="proAudit"></div><p class="pro-muted">Loggen registrerar ändringar via de nya ägarfunktionerna.</p></section>
   <button class="secondary" id="proRefresh">↻ Uppdatera professionellt kontrollcenter</button>`;
+  const tabNames=["🎥 Live","📊 Statistik","👥 Personal","🏆 Vinster","🛡️ Säkerhet"];
+  const cards=[...root.querySelectorAll(".pro-card")];
+  const nav=document.createElement("div");
+  nav.className="pro-tabs";
+  nav.style.cssText="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;position:sticky;top:0;z-index:5;padding:6px;border:1px solid #ffffff20;border-radius:13px;background:#091b36";
+  tabNames.forEach((name,i)=>{
+    const b=document.createElement("button");
+    b.type="button";b.textContent=name;b.style.cssText="padding:10px 4px;font-size:12px;border-radius:9px;background:"+(i===0?"#1768e8":"#1b3762")+";color:white";
+    b.addEventListener("click",()=>{
+      cards.forEach((card,j)=>card.style.display=j===i?"block":"none");
+      [...nav.children].forEach((x,j)=>x.style.background=j===i?"#1768e8":"#1b3762");
+    });
+    nav.appendChild(b);
+  });
+  root.insertBefore(nav,root.firstChild);
+  cards.forEach((card,i)=>{card.style.display=i===0?"block":"none";});
   const dashboard=document.querySelector(".owner-dashboard");
   if(dashboard) dashboard.appendChild(root);
   const el=id=>document.getElementById(id);
