@@ -8,6 +8,12 @@ export function initOwnerControl(api, $, escapeHtml) {
   #ownerProSuite .pro-card{padding:12px;border:1px solid #78aef055;border-radius:17px;background:linear-gradient(145deg,#173b68,#081a35);box-shadow:0 16px 34px #0006,inset 0 1px #ffffff20}
   #ownerProSuite .pro-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:7px}
   #ownerProSuite .pro-tile{background:#ffffff0b;border:1px solid #ffffff17;border-radius:10px;padding:9px}
+  #ownerProSuite .pro-staff-card{background:#1b3a63;border:1px solid #ffffff18;border-radius:13px;padding:12px;margin:9px 0}
+  #ownerProSuite .pro-staff-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+  #ownerProSuite .pro-staff-head small{display:inline-block;color:#b8cce8;margin-top:5px;overflow-wrap:anywhere}
+  #ownerProSuite .pro-staff-status{color:#fff;border-radius:18px;padding:5px 9px;font-size:11px;white-space:nowrap}
+  #ownerProSuite .pro-staff-actions{display:flex;gap:8px;flex-wrap:wrap}
+  #ownerProSuite .pro-staff-actions button{flex:1;min-width:90px}
   #ownerProSuite .pro-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #ffffff18;font-size:13px}
   #ownerProSuite input,#ownerProSuite select,#ownerProSuite textarea{width:100%;margin:5px 0 10px;padding:11px;border-radius:9px;border:1px solid #5276a4;background:#071a38;color:#fff}
   #ownerProSuite .pro-muted{color:#a9bfdf;font-size:12px}
@@ -160,7 +166,9 @@ export function initOwnerControl(api, $, escapeHtml) {
   if(dashboard) dashboard.appendChild(root);
   const el=id=>document.getElementById(id);
   const msg=(id,t,ok=true)=>{el(id).textContent=t;el(id).style.color=ok?"#8ef0b9":"#ffaaaa";};
-  function renderStaff(rows){el("proStaffList").innerHTML=rows.length?rows.map(s=>'<div class="pro-row"><span><b>'+escapeHtml(s.display_name)+'</b><br><small>'+escapeHtml(s.email)+' · '+escapeHtml(({manager:"Hallansvarig",moderator:"Spelmoderator",support:"Spelarservice",viewer:"Endast läsning"})[s.role]||s.role)+'</small></span><span><button class="secondary" data-reset-staff="'+s.id+'">Ny PIN</button> <button class="'+(s.active?"danger":"secondary")+'" data-staff="'+s.id+'" data-active="'+(!s.active)+'">'+(s.active?"Inaktivera":"Aktivera")+'</button></span></div>').join(""):"<p class='pro-muted'>Ingen personal registrerad.</p>";}
+  function renderStaff(rows){
+    el("proStaffList").innerHTML=rows.length?rows.map(s=>'<div class="pro-staff-card"><div class="pro-staff-head"><div><b>'+escapeHtml(s.display_name)+'</b><br><small>'+escapeHtml(s.email)+'</small></div><span class="pro-staff-status" style="background:'+(s.active?'#176b48':'#704044')+'">'+(s.active?'Aktiv':'Inaktiv')+'</span></div><p class="pro-muted">'+escapeHtml(({manager:"Hallansvarig",moderator:"Spelmoderator",support:"Spelarservice",viewer:"Endast läsning"})[s.role]||s.role)+'</p><div class="pro-staff-actions"><button class="secondary" data-reset-staff="'+s.id+'">Ny PIN</button><button class="'+(s.active?"danger":"secondary")+'" data-staff="'+s.id+'" data-active="'+(!s.active)+'">'+(s.active?"Inaktivera":"Aktivera")+'</button></div></div>').join(""):"<p class='pro-muted'>Ingen personal registrerad.</p>";
+  }
   function renderNotices(rows){el("proNotices").innerHTML=rows.length?rows.map(n=>'<div class="pro-row"><span><b>'+escapeHtml(n.title)+'</b><br><small>'+escapeHtml(n.message)+' · '+new Date(n.created_at).toLocaleString("sv-SE")+'</small></span><button class="secondary" data-read="'+n.id+'" '+(n.read_at?"disabled":"")+'>'+(n.read_at?"Läst":"Markera läst")+'</button></div>').join(""):"<p class='pro-muted'>Inga notifikationer.</p>";}
   async function refresh(){
     try{
