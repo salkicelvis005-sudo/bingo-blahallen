@@ -118,6 +118,11 @@ export function initOwnerControl(api, $, escapeHtml) {
     #ownerProSuite #proChart{height:105px!important;min-height:105px}
     #ownerProSuite #proChart .pro-bar{max-height:52px}
   }
+  #ownerProSuite .pro-sales{margin:10px 0;padding:10px;border:1px solid #ffffff20;border-radius:12px;background:#071a35}
+  #ownerProSuite .pro-sales-list{max-height:150px;overflow-y:auto;overscroll-behavior:contain}
+  #ownerProSuite .pro-sales .pro-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #ownerProSuite .pro-sales h2{font-size:21px!important}
+  #ownerProSuite .pro-sales .pro-row{padding:6px 0!important}
   </style>
   <section class="pro-card" id="proLive"><h3>🎥 Livekontroll – bingohallen</h3><p class="pro-muted">Spelstatus, dragna nummer och försäljning · uppdateras automatiskt var 30:e sekund</p><button class="secondary" type="button" id="proOpenGameControls">Öppna spelkontroller</button><div id="proLiveGames">Hämtar liveinformation...</div></section>
   <section class="pro-card"><h3>📊 Statistik och rapporter</h3><div class="pro-grid">
@@ -125,7 +130,7 @@ export function initOwnerControl(api, $, escapeHtml) {
    <div class="pro-tile"><small class="pro-muted">Vinstanmälningar</small><h2 id="proWins">—</h2></div>
    <div class="pro-tile"><small class="pro-muted">Transaktioner</small><h2 id="proTransactions">—</h2></div>
    <div class="pro-tile"><small class="pro-muted">Casinorundor</small><h2 id="proCasino">—</h2></div>
-  </div><h4>Aktivitet senaste 7 dagarna</h4><div class="pro-bars" id="proChart"></div><p class="pro-muted">Staplar visar brickköp + casinorundor per dag.</p><button class="secondary" id="proExport">⬇ Exportera rapport (CSV)</button></section>
+  </div><div class="pro-sales"><h4>💰 Försäljning av bingobrickor</h4><div class="pro-grid"><div class="pro-tile"><small class="pro-muted">Sålt totalt</small><h2 id="proSalesTotal">0 p</h2></div><div class="pro-tile"><small class="pro-muted">Brickor sålda</small><h2 id="proSalesCount">0</h2></div></div><h4>Försäljning per spel</h4><div id="proSalesGames" class="pro-sales-list">Hämtar försäljning...</div><h4>Brickpriser och antal sålda</h4><div id="proSalesPrices" class="pro-sales-list">Hämtar priser...</div><p class="pro-muted">Beloppen är virtuella poäng. Försäljning är brutto, före eventuella vinster/utbetalningar.</p></div><h4>Aktivitet senaste 7 dagarna</h4><div class="pro-bars" id="proChart"></div><p class="pro-muted">Staplar visar brickköp + casinorundor per dag.</p><button class="secondary" id="proExport">⬇ Exportera rapport (CSV)</button></section>
   <section class="pro-card"><h3>👥 Personal och behörigheter</h3><p class="pro-muted">Personalregister med arbetsroller och behörighetsprofiler. Separat personalinloggning är ännu inte aktiverad.</p>
    <div class="pro-grid"><input id="proStaffName" placeholder="Namn"><input id="proStaffEmail" type="email" placeholder="E-postadress"></div>
    <select id="proStaffRole"><option value="manager">Hallansvarig</option><option value="moderator" selected>Spelmoderator</option><option value="support">Spelarservice</option><option value="viewer">Endast läsning</option></select>
@@ -162,6 +167,9 @@ export function initOwnerControl(api, $, escapeHtml) {
       const d=await api("owner_control_overview");
       el("proLiveGames").innerHTML=(d.games||[]).length?d.games.map(g=>{const state=g.status==="running"?(g.bingo_paused?"Pausat":"Pågår"):g.status==="setup"?"Förbereds":g.status==="finished"?"Avslutat":g.status;return '<div class="pro-tile" style="margin:8px 0"><div class="pro-row"><b>'+escapeHtml(g.name)+'</b><strong style="color:'+(g.status==="running"&&!g.bingo_paused?"#70e5a5":"#ffd77b")+'">'+escapeHtml(state)+'</strong></div><p class="pro-muted">Dragna nummer '+Number(g.draw_count||0)+'/75 · Senaste '+(g.last_number??"—")+' · Försäljning '+(g.sales_open?"öppen":"stängd")+'</p><div style="height:6px;background:#06152c;border-radius:8px"><div style="height:6px;width:'+Math.min(100,Number(g.draw_count||0)/75*100)+'%;background:linear-gradient(90deg,#267cff,#67e5c1);border-radius:8px"></div></div></div>';}).join(""):"<p class='pro-muted'>Inga bingospel ännu.</p>";
       el("proTickets").textContent=d.tickets_count||0;el("proWins").textContent=(d.claims||[]).length;el("proTransactions").textContent=(d.transactions||[]).length;el("proCasino").textContent=(d.casino||[]).length;
+      const sales=d.sales_summary||{};el("proSalesTotal").textContent=Number(sales.total_sales_points||0).toLocaleString("sv-SE")+" p";el("proSalesCount").textContent=Number(sales.total_cards_sold||0).toLocaleString("sv-SE");
+      el("proSalesGames").innerHTML=(sales.by_game||[]).length?sales.by_game.map(g=>'<div class="pro-row"><span><b>'+escapeHtml(g.game_name)+'</b><br><small>'+Number(g.cards_sold)+' brickor</small></span><strong>'+Number(g.gross_points).toLocaleString("sv-SE")+' p</strong></div>').join(""):"<p class='pro-muted'>Ingen brickförsäljning registrerad.</p>";
+      el("proSalesPrices").innerHTML=(sales.by_price||[]).length?sales.by_price.map(t=>'<div class="pro-row"><span><b>'+escapeHtml(t.name)+'</b><br><small>'+Number(t.count)+' sålda · '+Number(t.price)+' p/st</small></span><strong>'+Number(t.total).toLocaleString("sv-SE")+' p</strong></div>').join(""):"<p class='pro-muted'>Inga registrerade brickpriser.</p>";
       const days=d.days||[],max=Math.max(1,...days.map(x=>Number(x.tickets||0)+Number(x.casino_rounds||0)));
       el("proChart").innerHTML=days.map(x=>{const n=Number(x.tickets||0)+Number(x.casino_rounds||0),height=Math.max(5,n/max*105);return '<div class="pro-barcol"><small class="pro-muted">'+n+'</small><div class="pro-bar" style="height:'+height+'px" title="Brickor '+x.tickets+' · Casino '+x.casino_rounds+'"></div><small class="pro-muted">'+escapeHtml(x.label)+'</small></div>';}).join("");
       const claims=d.claims||[];el("proPending").textContent=claims.filter(x=>x.status==="pending").length;el("proApproved").textContent=claims.filter(x=>x.status==="approved").length;el("proRejected").textContent=claims.filter(x=>x.status==="rejected").length;
