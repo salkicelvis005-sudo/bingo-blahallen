@@ -1192,12 +1192,12 @@ $("casinoPlayButton").onclick=async()=>{
     if(selectedCasinoGame==="slots")visual='<div class="casino-symbols">'+(result.symbols||[]).map(escapeHtml).join(" ")+'</div>';
     else if(selectedCasinoGame==="roulette"){
       const color=result.color==="red"?"#bd2637":result.color==="green"?"#13834d":"#171d25";
-      visual='<div class="roulette-result-number" style="background:'+color+'">'+result.number+'</div><p style="font-weight:800">'+(result.color==="red"?"RÖTT":result.color==="black"?"SVART":"GRÖNT")+'</p><div style="text-align:left;margin-top:12px">'+(result.bets||[]).map(x=>'<div class="casino-history-row"><span>'+escapeHtml(rouletteLabel(x.choice))+' · '+x.bet+' p</span><strong style="color:'+(x.won?'#83e7ad':'#ffb4b4')+'">'+(x.won?'Vinst '+x.payout+' p':'Ingen vinst')+'</strong></div>').join("")+'</div>';
+      visual='<div class="roulette-result-number" style="background:'+color+'">'+result.number+'</div><p style="font-weight:800">'+(result.color==="red"?"RÖTT":result.color==="black"?"SVART":"GRÖNT")+'</p><div style="text-align:left;margin-top:12px">'+(result.bets||[]).map(x=>'<div class="casino-history-row"><span>'+escapeHtml(rouletteLabel(x.choice))+' · '+x.bet+' p</span><strong style="color:'+(x.won?'#83e7ad':'#ffb4b4')+'">'+(x.won?'Vinst +'+Math.max(0,Number(x.payout||0)-Number(x.bet||0))+' p':'Ingen vinst')+'</strong></div>').join("")+'</div>';
       rouletteBets=[];renderRouletteTicket();
     }
     else if(selectedCasinoGame==="dice")visual='<div class="casino-symbols">'+(result.rolls||[]).map((pair,i)=>'<div style="font-size:17px">Kast '+(i+1)+': 🎲 '+pair.join(" + ")+' = '+(pair[0]+pair[1])+'</div>').join("")+'</div>'+(result.point?'<p>POINT: <strong>'+result.point+'</strong></p>':"");
     const net=selectedCasinoGame==="slots"?Number(r.payout):Number(r.payout)-Number(r.bet);
-    $("casinoResult").innerHTML=visual+'<h3 style="margin:8px 0">'+escapeHtml(result.message||"Rundan är klar")+'</h3><strong style="font-size:18px;color:'+(net>=0?'#83e7ad':'#ffb4b4')+'">'+(net>0?'Vinst +'+net:net<0?'Förlust '+net:'Ingen nettoförändring')+' poäng</strong><p class="muted">'+(selectedCasinoGame==="slots"?"Vinst: ":"Utbetalning: ")+Number(r.payout)+' poäng · Nytt saldo: '+Number(r.balance)+' poäng</p>';
+    $("casinoResult").innerHTML=visual+'<h3 style="margin:8px 0">'+escapeHtml(result.message||"Rundan är klar")+'</h3><strong style="font-size:18px;color:'+(net>=0?'#83e7ad':'#ffb4b4')+'">'+(net>0?'Vinst +'+net:net<0?'Förlust '+Math.abs(net):'Ingen vinst')+' poäng</strong><p class="muted">Nytt saldo: '+Number(r.balance)+' poäng</p>';
     message($("casinoMessage"),"Spelet är klart. Bingots saldo har uppdaterats.","success");await loadCasinoHistory();
   }catch(err){message($("casinoMessage"),err.message,"error");}
   finally{btn.disabled=false;updateCasinoControls();}
