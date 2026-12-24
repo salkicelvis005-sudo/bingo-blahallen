@@ -275,7 +275,7 @@ header{padding:14px}
 <h2>Spelarinloggning</h2>
 <form id="playerForm">
 <label for="playerPin">Din fyrsiffriga spelar-PIN</label>
-<input id="playerPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" placeholder="••••" required>
+<input id="playerPin" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="4 siffror" required>
 <button class="primary" id="playerButton" type="submit">Logga in som spelare</button>
 </form>
 <div id="playerLoginMessage" class="message"></div>
@@ -286,12 +286,12 @@ header{padding:14px}
 <h2>Ägarinloggning</h2>
 <form id="ownerForm">
 <label for="ownerPin">Din fyrsiffriga ägar-PIN</label>
-<input id="ownerPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" placeholder="••••" required>
+<input id="ownerPin" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="4 siffror" required>
 <button class="primary" id="ownerButton" type="submit">Logga in som ägare</button>
 </form>
 <div id="loginMessage" class="message"></div>
 </div>
-<div id="staffLogin" class="view"><h2>Personallogin</h2><form id="staffForm"><label for="staffPin">Din personliga fyrsiffriga PIN</label><input id="staffPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" placeholder="••••" required><button class="primary" id="staffButton" type="submit">Logga in som personal</button></form><div id="staffLoginMessage" class="message"></div></div>
+<div id="staffLogin" class="view"><h2>Personallogin</h2><form id="staffForm"><label for="staffPin">Din personliga fyrsiffriga PIN</label><input id="staffPin" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="4 siffror" required><button class="primary" id="staffButton" type="submit">Logga in som personal</button></form><div id="staffLoginMessage" class="message"></div></div>
 </div>
 
 <div id="staffPanel" class="view"><div class="toolbar"><div><h2 id="staffWelcome">Personal</h2><span class="muted">Bingo Blåhallen – personalåtkomst</span></div><button class="secondary" id="staffLogoutButton">Logga ut</button></div><div class="stat" id="staffChangePinBox" style="display:none"><h3>Byt din tillfälliga PIN-kod</h3><p class="muted">Av säkerhetsskäl måste du välja en egen fyrsiffrig PIN innan du fortsätter.</p><form id="staffChangePinForm"><label for="staffNewPin">Ny PIN-kod</label><input id="staffNewPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" required><button class="primary" type="submit">Spara ny PIN</button></form><div id="staffChangePinMessage" class="message"></div></div><div class="stat" id="staffAccessBox"><h3>Dina behörigheter</h3><div id="staffPermissions" class="muted"></div><p class="muted">Du kan bara utföra åtgärder som ägaren har gett dig behörighet till. Försök att öppna andra funktioner stoppas av servern.</p></div><div id="staffWorkArea"></div></div>
@@ -562,6 +562,13 @@ throw new Error(data?.error||"Åtgärden misslyckades");
 return data;
 }
 
+
+// Robust numeric PIN entry on mobile keyboards
+["playerPin","ownerPin","staffPin"].forEach(id=>{
+ const field=$(id);
+ field.addEventListener("input",()=>{const clean=field.value.replace(/[^0-9]/g,"").slice(0,4);if(field.value!==clean)field.value=clean;});
+ field.setAttribute("autocomplete","off");
+});
 $("playerTab").onclick=()=>showLogin("player");
 $("ownerTab").onclick=()=>showLogin("owner");
 $("staffTab").onclick=()=>showLogin("staff");
