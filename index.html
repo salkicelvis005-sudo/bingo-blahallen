@@ -276,7 +276,7 @@ header{padding:14px}
 <form id="playerForm">
 <label for="playerPin">Din fyrsiffriga spelar-PIN</label>
 <input id="playerPin" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="4 siffror" required>
-<button class="primary" id="playerButton" type="submit">Logga in som spelare</button>
+<button class="primary" id="playerButton" type="button">Logga in som spelare</button>
 </form>
 <div id="playerLoginMessage" class="message"></div>
 <p class="muted">Använd spelarens PIN som ägaren visar under ”Visa PIN”. Ägarens egen PIN fungerar inte här.</p>
@@ -572,6 +572,11 @@ return data;
 $("playerTab").onclick=()=>showLogin("player");
 $("ownerTab").onclick=()=>showLogin("owner");
 $("staffTab").onclick=()=>showLogin("staff");
+
+$("playerButton").addEventListener("click",()=>{
+  const form=$("playerForm");
+  form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
+});
 
 $("playerForm").addEventListener("submit",async e=>{
 e.preventDefault();
