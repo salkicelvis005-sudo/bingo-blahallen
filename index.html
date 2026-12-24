@@ -241,6 +241,9 @@ header{padding:14px}
 @keyframes bigEasyMoonWin{from{filter:brightness(1);transform:scale(1)}to{filter:brightness(1.5);transform:scale(1.08)}}
 @media(prefers-reduced-motion:reduce){#bigEasyGrid .big-easy-reveal,#bigEasyGrid .big-easy-scatter{animation:none}}
 
+
+#bigEasyGrid .big-easy-wild-logo{width:100%;height:100%;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;border-radius:50%;background:radial-gradient(circle at 35% 25%,#6be8ff,#173d9d 45%,#080d39 78%);border:2px solid #f5d76e;box-shadow:0 0 0 2px #8a5cff,0 0 12px #64caff,inset 0 0 10px #fff8;color:#fff;text-shadow:0 0 5px #ffe46d;font-family:Georgia,serif;line-height:.85;padding:3px;transform:rotate(-5deg)}
+#bigEasyGrid .big-easy-wild-logo small{font-size:7px;letter-spacing:2px;color:#ffe9a4}#bigEasyGrid .big-easy-wild-logo strong{font-size:clamp(15px,4vw,23px);font-weight:1000;letter-spacing:-1px}#bigEasyGrid .big-easy-wild-logo em{font-size:9px;letter-spacing:2px;color:#f5d76e;font-style:normal}#bigEasyGrid .big-easy-wild-logo span{position:absolute;right:4px;top:3px;color:#fff2a1;font-size:10px}
 </style>
 </head>
 <body>
@@ -315,7 +318,7 @@ header{padding:14px}
     </div>
     <div id="bigEasyStatus" style="text-align:center;color:#ffe7a4;font-weight:800">Välj insats och tryck SPela NU.</div>
     <div id="bigEasyBonusPanel" class="hidden" style="margin-top:12px;padding:14px;background:#081a31;border:1px solid #d5b45d;border-radius:12px"><strong id="bigEasyBonusTitle" style="color:#ffe7a4">🎺 BONUS</strong><p id="bigEasyBonusText" class="muted" style="margin:7px 0">Välj ditt bonusalternativ.</p><div id="bigEasyBonusChoices" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>
-    <div style="margin-top:12px;padding:10px;border-radius:10px;background:#071a38"><strong style="color:#ffe7a4">Vinsttabell · Blåhallen Edition</strong><div class="casino-history-row"><span>3 lika symboler på linje</span><b>3×</b></div><div class="casino-history-row"><span>4 lika symboler på linje</span><b>8×</b></div><div class="casino-history-row"><span>5 lika symboler på linje</span><b>20×</b></div><div class="casino-history-row"><span>3–5 månar</span><b>4× / 11× / 20×</b></div><div class="casino-history-row"><span>BIG på 3–5 intilliggande hjul</span><b>Bonusspel</b></div><p class="muted" style="font-size:11px;margin:7px 0 0">Virtuella poäng. Bonusval och gratissnurr hanteras av spelservern.</p></div>
+    <div style="margin-top:12px;padding:10px;border-radius:10px;background:#071a38"><strong style="color:#ffe7a4">Originaltabell · vinst per linjeinsats</strong><div class="casino-history-row"><span>Wild · 2 / 3 / 4 / 5</span><b>8× / 75× / 500× / 1 000×</b></div><div class="casino-history-row"><span>Sångare · 2 / 3 / 4 / 5</span><b>3× / 50× / 250× / 1 000×</b></div><div class="casino-history-row"><span>Trumpet · 2 / 3 / 4 / 5</span><b>2× / 25× / 150× / 500×</b></div><div class="casino-history-row"><span>Piano · 2 / 3 / 4 / 5</span><b>2× / 25× / 100× / 250×</b></div><div class="casino-history-row"><span>Saxofon · 2 / 3 / 4 / 5</span><b>2× / 25× / 75× / 200×</b></div><div class="casino-history-row"><span>Bourbonlampa · 3 / 4 / 5</span><b>10× / 25× / 150×</b></div><div class="casino-history-row"><span>Måne · 3 / 4 / 5</span><b>4× / 11× / 20× av total insats</b></div><div class="casino-history-row"><span>BIG på 3–5 intilliggande hjul</span><b>Bonusspel</b></div><p class="muted" style="font-size:11px;margin:7px 0 0">Virtuella poäng. Bonusval och gratissnurr hanteras av spelservern.</p></div>
   </div>
   <div class="casino-controls">
     <label>Insats i poäng<input id="casinoBet" type="number" min="1" max="5000" step="1" value="10"></label>
@@ -1295,13 +1298,18 @@ async function blackjackMove(move){
   catch(e){btns.forEach(b=>b.disabled=false);message($("casinoMessage"),e.message,"error");}
 }
 let bigEasyRoundId=null;
-async function bigEasyRenderGrid(grid,lineWins=[],moonCount=0,payout=0){
+async function bigEasySymbolHTML(symbol){
+  if(symbol==="BIG"||symbol==="🃏")return '<div class="big-easy-wild-logo"><small>THE</small><strong>BIG</strong><em>EASY</em><span>✦</span></div>';
+  const labels={"🎤":"SÅNGARE","🎺":"TRUMPET","🎹":"PIANO","🎷":"SAXOFON","🎩":"BOURBON"};
+  return '<span class="big-easy-symbol" aria-label="'+(labels[symbol]||symbol)+'">'+escapeHtml(symbol)+'</span>';
+}
+function bigEasyRenderGrid(grid,lineWins=[],moonCount=0,payout=0){
   const cells=(grid||[]).flat(), winning=new Set(), moonCells=new Set();
   (lineWins||[]).forEach(w=>(w.positions||[]).forEach(p=>winning.add(Number(p.row)*5+Number(p.col))));
   cells.forEach((sym,i)=>{if(sym==="🌙")moonCells.add(i);});
   $("bigEasyGrid").innerHTML=cells.map((sym,i)=>{
     const isWin=winning.has(i),isMoon=Number(moonCount)>=3&&moonCells.has(i);
-    return '<div class="big-easy-cell'+(isWin?' big-easy-winning':'')+(isMoon?' big-easy-scatter':'')+'" data-cell="'+i+'">'+escapeHtml(sym)+'</div>';
+    return '<div class="big-easy-cell'+(isWin?' big-easy-winning':'')+(isMoon?' big-easy-scatter':'')+'" data-cell="'+i+'">'+bigEasySymbolHTML(sym)+'</div>';
   }).join("");
   const status=$("bigEasyStatus");
   if(Number(payout)>0){
