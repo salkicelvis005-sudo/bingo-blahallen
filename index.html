@@ -273,10 +273,10 @@ header{padding:14px}
 
 <div id="playerLogin" class="view active">
 <h2>Spelarinloggning</h2>
-<form id="playerForm" novalidate>
+<form id="playerForm">
 <label for="playerPin">Din fyrsiffriga spelar-PIN</label>
 <input id="playerPin" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="4 siffror" required>
-<button class="primary" id="playerButton" type="button" onclick="this.textContent='Startar inloggning...';this.form.requestSubmit();">Logga in som spelare</button>
+<button class="primary" id="playerButton" type="submit">Logga in som spelare</button>
 </form>
 <div id="playerLoginMessage" class="message"></div>
 <p class="muted">Använd spelarens PIN som ägaren visar under ”Visa PIN”. Ägarens egen PIN fungerar inte här.</p>
