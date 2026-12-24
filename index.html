@@ -490,11 +490,6 @@ async function initOwnerControl(api, $, escapeHtml) {
   return module.initOwnerControl(api, $, escapeHtml);
 }
 
-const supabase=createClient(
-"https://sjmntdlspdyoixskobda.supabase.co",
-"sb_publishable_zSl8ZTvfe_sd_fuKLEyc_g_WPLTycgV"
-);
-
 const $=id=>document.getElementById(id);
 
 let ownerSessionToken="";
