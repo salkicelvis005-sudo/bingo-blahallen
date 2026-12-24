@@ -227,23 +227,6 @@ header{padding:14px}
 #casinoSection .aurora-paylines b{color:#ffe49a}
 @media(prefers-reduced-motion:reduce){#casinoSection .aurora-reels.spinning span{animation:none}}
 
-
-/* The Big Easy win presentation */
-#bigEasyGrid .big-easy-cell{display:grid;place-items:center;min-height:54px;border-radius:8px;background:linear-gradient(145deg,#fff1c8,#c99a53);font-size:clamp(23px,6vw,34px);text-shadow:0 2px 3px #8a5a20;position:relative;transition:filter .2s,transform .2s,box-shadow .2s}
-#bigEasyGrid .big-easy-winning{border:2px solid #fff0a8;box-shadow:0 0 0 1px #b57a23,0 0 13px #ffe58a}
-#bigEasyGrid .big-easy-reveal{animation:bigEasySymbolWin .65s ease-in-out infinite alternate;z-index:1}
-#bigEasyGrid .big-easy-scatter{box-shadow:0 0 0 2px #e6d7ff,0 0 15px #b88cff}
-#bigEasyGrid.big-easy-moon-win .big-easy-scatter{animation:bigEasyMoonWin .8s ease-in-out infinite alternate}
-.big-easy-win-title{font-size:19px;font-weight:1000;letter-spacing:2px;color:#ffe7a4;text-shadow:0 0 12px #f4c65b}
-.big-easy-win-amount{font-size:clamp(25px,7vw,38px);font-weight:1000;color:#9dffca;text-shadow:0 0 15px #43d68b;margin:4px 0}
-.big-easy-win-detail{font-size:12px;color:#f8df9b}
-@keyframes bigEasySymbolWin{from{transform:scale(1);filter:brightness(1)}to{transform:scale(1.09);filter:brightness(1.45)}}
-@keyframes bigEasyMoonWin{from{filter:brightness(1);transform:scale(1)}to{filter:brightness(1.5);transform:scale(1.08)}}
-@media(prefers-reduced-motion:reduce){#bigEasyGrid .big-easy-reveal,#bigEasyGrid .big-easy-scatter{animation:none}}
-
-
-#bigEasyGrid .big-easy-wild-logo{width:100%;height:100%;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;border-radius:50%;background:radial-gradient(circle at 35% 25%,#6be8ff,#173d9d 45%,#080d39 78%);border:2px solid #f5d76e;box-shadow:0 0 0 2px #8a5cff,0 0 12px #64caff,inset 0 0 10px #fff8;color:#fff;text-shadow:0 0 5px #ffe46d;font-family:Georgia,serif;line-height:.85;padding:3px;transform:rotate(-5deg)}
-#bigEasyGrid .big-easy-wild-logo small{font-size:7px;letter-spacing:2px;color:#ffe9a4}#bigEasyGrid .big-easy-wild-logo strong{font-size:clamp(15px,4vw,23px);font-weight:1000;letter-spacing:-1px}#bigEasyGrid .big-easy-wild-logo em{font-size:9px;letter-spacing:2px;color:#f5d76e;font-style:normal}#bigEasyGrid .big-easy-wild-logo span{position:absolute;right:4px;top:3px;color:#fff2a1;font-size:10px}
 </style>
 </head>
 <body>
@@ -275,7 +258,7 @@ header{padding:14px}
 <h2>Spelarinloggning</h2>
 <form id="playerForm">
 <label for="playerPin">Din fyrsiffriga spelar-PIN</label>
-<input id="playerPin" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="4 siffror" required>
+<input id="playerPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" placeholder="••••" required>
 <button class="primary" id="playerButton" type="submit">Logga in som spelare</button>
 </form>
 <div id="playerLoginMessage" class="message"></div>
@@ -286,12 +269,12 @@ header{padding:14px}
 <h2>Ägarinloggning</h2>
 <form id="ownerForm">
 <label for="ownerPin">Din fyrsiffriga ägar-PIN</label>
-<input id="ownerPin" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="4 siffror" required>
+<input id="ownerPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" placeholder="••••" required>
 <button class="primary" id="ownerButton" type="submit">Logga in som ägare</button>
 </form>
 <div id="loginMessage" class="message"></div>
 </div>
-<div id="staffLogin" class="view"><h2>Personallogin</h2><form id="staffForm"><label for="staffPin">Din personliga fyrsiffriga PIN</label><input id="staffPin" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="4 siffror" required><button class="primary" id="staffButton" type="submit">Logga in som personal</button></form><div id="staffLoginMessage" class="message"></div></div>
+<div id="staffLogin" class="view"><h2>Personallogin</h2><form id="staffForm"><label for="staffPin">Din personliga fyrsiffriga PIN</label><input id="staffPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" placeholder="••••" required><button class="primary" id="staffButton" type="submit">Logga in som personal</button></form><div id="staffLoginMessage" class="message"></div></div>
 </div>
 
 <div id="staffPanel" class="view"><div class="toolbar"><div><h2 id="staffWelcome">Personal</h2><span class="muted">Bingo Blåhallen – personalåtkomst</span></div><button class="secondary" id="staffLogoutButton">Logga ut</button></div><div class="stat" id="staffChangePinBox" style="display:none"><h3>Byt din tillfälliga PIN-kod</h3><p class="muted">Av säkerhetsskäl måste du välja en egen fyrsiffrig PIN innan du fortsätter.</p><form id="staffChangePinForm"><label for="staffNewPin">Ny PIN-kod</label><input id="staffNewPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" required><button class="primary" type="submit">Spara ny PIN</button></form><div id="staffChangePinMessage" class="message"></div></div><div class="stat" id="staffAccessBox"><h3>Dina behörigheter</h3><div id="staffPermissions" class="muted"></div><p class="muted">Du kan bara utföra åtgärder som ägaren har gett dig behörighet till. Försök att öppna andra funktioner stoppas av servern.</p></div><div id="staffWorkArea"></div></div>
@@ -309,16 +292,7 @@ header{padding:14px}
     <button type="button" class="casino-game selected" data-casino-game="slots"><b>🎰</b>Slots</button><button type="button" class="casino-game" data-casino-game="aurora_slots"><b>🌌</b>Aurora Bonus</button>
     <button type="button" class="casino-game" data-casino-game="roulette"><b>🎡</b>Roulette</button>
     <button type="button" class="casino-game" data-casino-game="blackjack"><b>🂡</b>Blackjack</button>
-    <button type="button" class="casino-game" data-casino-game="video_poker"><b>🃏</b>Video Poker</button><button type="button" class="casino-game" data-casino-game="big_easy"><b>🎷</b>The Big Easy</button>
-  </div>
-  <div id="bigEasyPanel" class="hidden" style="margin-top:12px;padding:14px;border:1px solid #d5b45d;border-radius:16px;background:radial-gradient(circle at 50% 0%,#644323,#14233e 68%,#07152b);color:#fff">
-    <div style="text-align:center"><div style="font-size:12px;letter-spacing:4px;color:#f8d98b">NEW ORLEANS · JAZZ CLUB</div><h2 style="margin:5px 0;color:#ffe7a4">🎷 THE BIG EASY</h2><p class="muted" style="margin:0">5 hjul · 3 rader · 20 vinstlinjer</p></div>
-    <div id="bigEasyGrid" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:14px 0;padding:8px;background:#061326;border:2px solid #d5b45d;border-radius:12px">
-      <div style="display:grid;place-items:center;min-height:54px;border-radius:8px;background:linear-gradient(145deg,#fff1c8,#c99a53);font-size:clamp(23px,6vw,34px);text-shadow:0 2px 3px #8a5a20">🎷</div><div style="display:grid;place-items:center;min-height:54px;border-radius:8px;background:linear-gradient(145deg,#fff1c8,#c99a53);font-size:clamp(23px,6vw,34px);text-shadow:0 2px 3px #8a5a20">🎷</div><div style="display:grid;place-items:center;min-height:54px;border-radius:8px;background:linear-gradient(145deg,#fff1c8,#c99a53);font-size:clamp(23px,6vw,34px);text-shadow:0 2px 3px #8a5a20">🎷</div><div style="display:grid;place-items:center;min-height:54px;border-radius:8px;background:linear-gradient(145deg,#fff1c8,#c99a53);font-size:clamp(23px,6vw,34px);text-shadow:0 2px 3px #8a5a20">🎷</div><div style="display:grid;place-items:center;min-height:54px;border-radius:8px;background:linear-gradient(145deg,#fff1c8,#c99a53);font-size:clamp(23px,6vw,34px);text-shadow:0 2px 3px #8a5a20">🎷</div><div style="display:grid;place-items:center;min-height:54px;border-radius:8px;background:linear-gradient(145deg,#fff1c8,#c99a53);font-size:clamp(23px,6vw,34px);text-shadow:0 2px 3px #8a5a20">🎷</div><div style="display:grid;place-items:center;min-height:54px;border-radius:8px;background:linear-gradient(145deg,#fff1c8,#c99a53);font-size:clamp(23px,6vw,34px);text-shadow:0 2px 3px #8a5a20">🎷</div><div style="display:grid;place-items:center;min-height:54px;border-radius:8px;background:linear-gradient(145deg,#fff1c8,#c99a53);font-size:clamp(23px,6vw,34px);text-shadow:0 2px 3px #8a5a20">🎷</div><div style="display:grid;place-items:center;min-height:54px;border-radius:8px;background:linear-gradient(145deg,#fff1c8,#c99a53);font-size:clamp(23px,6vw,34px);text-shadow:0 2px 3px #8a5a20">🎷</div><div style="display:grid;place-items:center;min-height:54px;border-radius:8px;background:linear-gradient(145deg,#fff1c8,#c99a53);font-size:clamp(23px,6vw,34px);text-shadow:0 2px 3px #8a5a20">🎷</div><div style="display:grid;place-items:center;min-height:54px;border-radius:8px;background:linear-gradient(145deg,#fff1c8,#c99a53);font-size:clamp(23px,6vw,34px);text-shadow:0 2px 3px #8a5a20">🎷</div><div style="display:grid;place-items:center;min-height:54px;border-radius:8px;background:linear-gradient(145deg,#fff1c8,#c99a53);font-size:clamp(23px,6vw,34px);text-shadow:0 2px 3px #8a5a20">🎷</div><div style="display:grid;place-items:center;min-height:54px;border-radius:8px;background:linear-gradient(145deg,#fff1c8,#c99a53);font-size:clamp(23px,6vw,34px);text-shadow:0 2px 3px #8a5a20">🎷</div><div style="display:grid;place-items:center;min-height:54px;border-radius:8px;background:linear-gradient(145deg,#fff1c8,#c99a53);font-size:clamp(23px,6vw,34px);text-shadow:0 2px 3px #8a5a20">🎷</div><div style="display:grid;place-items:center;min-height:54px;border-radius:8px;background:linear-gradient(145deg,#fff1c8,#c99a53);font-size:clamp(23px,6vw,34px);text-shadow:0 2px 3px #8a5a20">🎷</div>
-    </div>
-    <div id="bigEasyStatus" style="text-align:center;color:#ffe7a4;font-weight:800">Välj insats och tryck SPela NU.</div>
-    <div id="bigEasyBonusPanel" class="hidden" style="margin-top:12px;padding:14px;background:#081a31;border:1px solid #d5b45d;border-radius:12px"><strong id="bigEasyBonusTitle" style="color:#ffe7a4">🎺 BONUS</strong><p id="bigEasyBonusText" class="muted" style="margin:7px 0">Välj ditt bonusalternativ.</p><div id="bigEasyBonusChoices" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>
-    <div style="margin-top:12px;padding:10px;border-radius:10px;background:#071a38"><strong style="color:#ffe7a4">Originaltabell · vinst per linjeinsats</strong><div class="casino-history-row"><span>Wild · 2 / 3 / 4 / 5</span><b>8× / 75× / 500× / 1 000×</b></div><div class="casino-history-row"><span>Sångare · 2 / 3 / 4 / 5</span><b>3× / 50× / 250× / 1 000×</b></div><div class="casino-history-row"><span>Trumpet · 2 / 3 / 4 / 5</span><b>2× / 25× / 150× / 500×</b></div><div class="casino-history-row"><span>Piano · 2 / 3 / 4 / 5</span><b>2× / 25× / 100× / 250×</b></div><div class="casino-history-row"><span>Saxofon · 2 / 3 / 4 / 5</span><b>2× / 25× / 75× / 200×</b></div><div class="casino-history-row"><span>Bourbonlampa · 3 / 4 / 5</span><b>10× / 25× / 150×</b></div><div class="casino-history-row"><span>Måne · 3 / 4 / 5</span><b>4× / 11× / 20× av total insats</b></div><div class="casino-history-row"><span>BIG på 3–5 intilliggande hjul</span><b>Bonusspel</b></div><p class="muted" style="font-size:11px;margin:7px 0 0">Virtuella poäng. Bonusval och gratissnurr hanteras av spelservern.</p></div>
+    <button type="button" class="casino-game" data-casino-game="video_poker"><b>🃏</b>Video Poker</button>
   </div>
   <div class="casino-controls">
     <label>Insats i poäng<input id="casinoBet" type="number" min="1" max="5000" step="1" value="10"></label>
@@ -483,12 +457,18 @@ Bingo Blåhallen · Virtuella saldon utan kontantvärde
 </footer>
 
 <script type="module">
+import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
 let ownerControlModulePromise;
 async function initOwnerControl(api, $, escapeHtml) {
-  ownerControlModulePromise ||= import("./owner-control.js?v=18");
+  ownerControlModulePromise ||= import("./owner-control.js?v=17");
   const module = await ownerControlModulePromise;
   return module.initOwnerControl(api, $, escapeHtml);
 }
+
+const supabase=createClient(
+"https://sjmntdlspdyoixskobda.supabase.co",
+"sb_publishable_zSl8ZTvfe_sd_fuKLEyc_g_WPLTycgV"
+);
 
 const $=id=>document.getElementById(id);
 
@@ -556,13 +536,6 @@ throw new Error(data?.error||"Åtgärden misslyckades");
 return data;
 }
 
-
-// Robust numeric PIN entry on mobile keyboards
-["playerPin","ownerPin","staffPin"].forEach(id=>{
- const field=$(id);
- field.addEventListener("input",()=>{const clean=field.value.replace(/[^0-9]/g,"").slice(0,4);if(field.value!==clean)field.value=clean;});
- field.setAttribute("autocomplete","off");
-});
 $("playerTab").onclick=()=>showLogin("player");
 $("ownerTab").onclick=()=>showLogin("owner");
 $("staffTab").onclick=()=>showLogin("staff");
@@ -1147,12 +1120,12 @@ async function casinoApi(action,extra={}){
 let selectedCasinoGame="slots";
 let blackjackSessionId=null;
 function updateCasinoControls(){
-  $("rouletteBoardWrap").classList.toggle("hidden",selectedCasinoGame!=="roulette");$("bigEasyPanel").classList.toggle("hidden",selectedCasinoGame!=="big_easy");
+  $("rouletteBoardWrap").classList.toggle("hidden",selectedCasinoGame!=="roulette");
   $("slotsPaytable").classList.toggle("hidden",selectedCasinoGame!=="slots");
   $("videoPokerPanel").classList.toggle("hidden",selectedCasinoGame!=="video_poker");
   $("auroraPaytable").classList.toggle("hidden",selectedCasinoGame!=="aurora_slots");
   document.querySelectorAll("[data-casino-game]").forEach(b=>b.classList.toggle("selected",b.dataset.casinoGame===selectedCasinoGame));
-  const names={big_easy:"🎷 SPELA THE BIG EASY",slots:"🎰 SNURRA HJULEN",aurora_slots:"🌌 SNURRA AURORA",roulette:"🎡 SNURRA RULETTEN",blackjack:"🂡 STARTA BLACKJACK",video_poker:videoPokerSessionId?"🃏 BYT KORT":"🃏 DEALA KORT"};
+  const names={slots:"🎰 SNURRA HJULEN",aurora_slots:"🌌 SNURRA AURORA",roulette:"🎡 SNURRA RULETTEN",blackjack:"🂡 STARTA BLACKJACK",video_poker:videoPokerSessionId?"🃏 BYT KORT":"🃏 DEALA KORT"};
   $("casinoPlayButton").textContent=names[selectedCasinoGame]||"SPELA";
 }
 document.querySelectorAll("[data-casino-game]").forEach(b=>b.addEventListener("click",()=>{selectedCasinoGame=b.dataset.casinoGame;blackjackSessionId=null;updateCasinoControls();$("casinoMessage").className="message";}));
@@ -1298,43 +1271,6 @@ async function blackjackMove(move){
   try{const d=await casinoApi("blackjack_action",{session_id:blackjackSessionId,move});showBlackjackGame(d.game);if(d.game.status==="finished"){message($("casinoMessage"),"Blackjackrundan är avslutad.","success");await loadCasinoHistory();}}
   catch(e){btns.forEach(b=>b.disabled=false);message($("casinoMessage"),e.message,"error");}
 }
-let bigEasyRoundId=null;
-async function bigEasySymbolHTML(symbol){
-  if(symbol==="BIG"||symbol==="🃏")return '<div class="big-easy-wild-logo"><small>THE</small><strong>BIG</strong><em>EASY</em><span>✦</span></div>';
-  const labels={"🎤":"SÅNGARE","🎺":"TRUMPET","🎹":"PIANO","🎷":"SAXOFON","🎩":"BOURBON"};
-  return '<span class="big-easy-symbol" aria-label="'+(labels[symbol]||symbol)+'">'+escapeHtml(symbol)+'</span>';
-}
-function bigEasyRenderGrid(grid,lineWins=[],moonCount=0,payout=0){
-  const cells=(grid||[]).flat(), winning=new Set(), moonCells=new Set();
-  (lineWins||[]).forEach(w=>(w.positions||[]).forEach(p=>winning.add(Number(p.row)*5+Number(p.col))));
-  cells.forEach((sym,i)=>{if(sym==="🌙")moonCells.add(i);});
-  $("bigEasyGrid").innerHTML=cells.map((sym,i)=>{
-    const isWin=winning.has(i),isMoon=Number(moonCount)>=3&&moonCells.has(i);
-    return '<div class="big-easy-cell'+(isWin?' big-easy-winning':'')+(isMoon?' big-easy-scatter':'')+'" data-cell="'+i+'">'+bigEasySymbolHTML(sym)+'</div>';
-  }).join("");
-  const status=$("bigEasyStatus");
-  if(Number(payout)>0){
-    const labels=(lineWins||[]).map(w=>"Linje "+w.line_number).filter(Boolean);
-    status.innerHTML='<div class="big-easy-win-title">🎉 VINST!</div><div class="big-easy-win-amount" id="bigEasyWinAmount">0</div><div class="big-easy-win-detail">'+(labels.length?labels.join(" · "):"Scattervinst")+'</div>';
-    const amount=$("bigEasyWinAmount"),duration=1300,start=performance.now();
-    await new Promise(resolve=>{
-      const tick=now=>{const t=Math.min(1,(now-start)/duration);amount.textContent=Math.round(Number(payout)*t).toLocaleString("sv-SE")+" poäng";if(t<1)requestAnimationFrame(tick);else resolve();};
-      requestAnimationFrame(tick);
-    });
-  }else if(Number(moonCount)>=3){
-    status.innerHTML='<div class="big-easy-win-title">🌙 SCATTERVINST!</div><div class="big-easy-win-amount">'+Number(payout).toLocaleString("sv-SE")+' poäng</div>';
-  }
-  const winningCells=[...winning].sort((x,y)=>x-y);
-  for(const i of winningCells){
-    const el=$("bigEasyGrid").querySelector('[data-cell="'+i+'"]');
-    if(el){el.classList.add("big-easy-reveal");await new Promise(resolve=>setTimeout(resolve,65));}
-  }
-  if(Number(moonCount)>=3)$("bigEasyGrid").classList.add("big-easy-moon-win");
-}
-function bigEasyBonusButtons(values,kind){const box=$("bigEasyBonusChoices");box.innerHTML="";(values||[]).forEach(v=>{const b=document.createElement("button");b.type="button";b.className="primary";b.textContent=kind==="club"?v+" gratissnurr":v+"× multiplikator";b.onclick=()=>bigEasyChoose(kind,v);box.appendChild(b);});}
-function bigEasyRenderBonus(data){const panel=$("bigEasyBonusPanel"),box=$("bigEasyBonusChoices"),step=data.bonus_step||"none";if(step==="club"){panel.classList.remove("hidden");$("bigEasyBonusTitle").textContent="🎷 Välj jazzklubb";$("bigEasyBonusText").textContent="BIG-bonus! Välj antal gratissnurr.";bigEasyBonusButtons(data.bonus_choices?.club_spins,"club");}else if(step==="instrument"){panel.classList.remove("hidden");$("bigEasyBonusTitle").textContent="🎺 Välj instrument";$("bigEasyBonusText").textContent="Välj multiplikator för gratissnurren.";bigEasyBonusButtons(data.instrument_multipliers||data.bonus_choices?.instrument_multipliers,"instrument");}else if(step==="free_spins"){panel.classList.remove("hidden");$("bigEasyBonusTitle").textContent="✨ Gratissnurr";$("bigEasyBonusText").textContent="Bonus aktiv. Spela nästa gratissnurr.";box.innerHTML="";const b=document.createElement("button");b.type="button";b.className="primary";b.textContent="🎰 SPELA GRATISSNURR";b.onclick=bigEasyFreeSpin;box.appendChild(b);}else{panel.classList.add("hidden");box.innerHTML="";}}
-async function bigEasyChoose(kind,value){const box=$("bigEasyBonusChoices");box.querySelectorAll("button").forEach(b=>b.disabled=true);try{const action=kind==="club"?"big_easy_choose_club":"big_easy_choose_instrument";const payload=kind==="club"?{round_id:bigEasyRoundId,spins:value}:{round_id:bigEasyRoundId,multiplier:value};const d=await casinoApi(action,payload);bigEasyRenderBonus(d.result);$("bigEasyStatus").textContent=kind==="club"?"Jazzklubb vald. Välj instrument.":"Instrument valt. Gratissnurren är redo!";}catch(e){message($("casinoMessage"),e.message,"error");box.querySelectorAll("button").forEach(b=>b.disabled=false);}}
-async function bigEasyFreeSpin(){const box=$("bigEasyBonusChoices");box.querySelectorAll("button").forEach(b=>b.disabled=true);try{const d=await casinoApi("big_easy_free_spin",{round_id:bigEasyRoundId});const r=d.result;await bigEasyRenderGrid(r.grid,r.line_wins||[],r.moon_count||0,r.payout||0);$("playerBalance").textContent=Number(r.balance)+" poäng";$("bigEasyStatus").textContent="Gratissnurr: vinst "+Number(r.payout)+" poäng · "+Number(r.free_spins_remaining)+" kvar.";bigEasyRenderBonus(r);await loadCasinoHistory();}catch(e){message($("casinoMessage"),e.message,"error");box.querySelectorAll("button").forEach(b=>b.disabled=false);}}
 $("casinoPlayButton").onclick=async()=>{
   let bet=Number($("casinoBet").value);
   if(selectedCasinoGame==="roulette"){
@@ -1349,15 +1285,7 @@ $("casinoPlayButton").onclick=async()=>{
   let choice=null;
   const btn=$("casinoPlayButton");btn.disabled=true;btn.textContent="Spelet pågår...";
   try{
-    if(selectedCasinoGame==="big_easy"){
- const d=await casinoApi("big_easy_spin",{bet});const r=d.round;bigEasyRoundId=r.round_id;$("playerBalance").textContent=Number(r.balance)+" poäng";
- const lines=r.result.line_wins||[];const moons=Number(r.result.moon_count||0);const win=Number(r.payout||0);await bigEasyRenderGrid(r.result.grid,lines,moons,win);
- $("bigEasyStatus").textContent=win>0?"Vinst: "+win+" poäng · "+lines.length+" vinstlinjer":"Ingen vinst den här rundan.";
- if(moons>=3)$("bigEasyStatus").textContent+=" · Månskatter: "+moons;
- if(Number(r.result.bonus_big_count||0)>=3)$("bigEasyStatus").textContent+=" · BIG-bonus utlöst!";
- bigEasyRenderBonus(r.result);await loadCasinoHistory();return;
-}
-if(selectedCasinoGame==="video_poker"){
+    if(selectedCasinoGame==="video_poker"){
       if(!videoPokerSessionId){
         const d=await casinoApi("video_poker_start",{bet});videoPokerSessionId=d.game.session_id;videoPokerDoubleSessionId=null;$("videoPokerDoublePanel").classList.add("hidden");videoPokerCards=d.game.cards||[];videoPokerHolds=[];
         $("playerBalance").textContent=Number(d.game.balance||0)+" poäng";renderVideoPoker();
