@@ -289,7 +289,7 @@ header{padding:14px}
 <div class="casino-wrap" id="casinoSection">
   <div class="casino-head"><div><h2 class="casino-title">🎰 CASINO BLÅHALLEN</h2><p class="muted" style="margin:5px 0">Spela med samma poäng som i bingot.</p></div><span class="pill">BARA VIRTUELLA POÄNG</span></div>
   <div class="casino-games">
-    <button type="button" class="casino-game selected" data-casino-game="slots"><b>🎰</b>Slots</button><button type="button" class="casino-game" data-casino-game="aurora_slots"><b>🌌</b>Aurora Bonus</button>
+    <button type="button" class="casino-game selected" data-casino-game="slots"><b>🎰</b>Slots</button><button type="button" class="casino-game" data-casino-game="aurora_slots"><b>🌌</b>Aurora Bonus</button><button type="button" class="casino-game" data-casino-game="big_easy"><b>🎷</b>The Big Easy</button>
     <button type="button" class="casino-game" data-casino-game="roulette"><b>🎡</b>Roulette</button>
     <button type="button" class="casino-game" data-casino-game="blackjack"><b>🂡</b>Blackjack</button>
     <button type="button" class="casino-game" data-casino-game="video_poker"><b>🃏</b>Video Poker</button>
@@ -330,6 +330,7 @@ header{padding:14px}
     <div class="aurora-paylines"><div><span>Tre lika</span><b>3×</b></div><div><span>Fyra lika</span><b>8×</b></div><div><span>Fem lika</span><b>25×</b></div><div><span>Tre / fyra / fem 7️⃣</span><b>10× / 30× / 100×</b></div></div>
     <p class="muted" style="font-size:11px;margin:8px 0 0">Vinster visas som nettovinst efter att insatsen dragits. Bonusen ingår i samma runda. Endast virtuella poäng.</p>
   </div>
+  <div id="bigEasyPanel" class="hidden" style="margin-top:12px"></div>
   <div id="videoPokerPanel" class="hidden" style="margin-top:12px;background:linear-gradient(145deg,#07543e,#073629);border:1px solid #62ad83;border-radius:14px;padding:14px">
     <strong style="color:#ffe7a4">🃏 VIDEO POKER · JACKS OR BETTER</strong>
     <p class="muted" style="font-size:12px;margin:5px 0 12px">Dela ut fem kort. Tryck på korten du vill behålla och byt resten.</p>
@@ -1124,11 +1125,22 @@ function updateCasinoControls(){
   $("slotsPaytable").classList.toggle("hidden",selectedCasinoGame!=="slots");
   $("videoPokerPanel").classList.toggle("hidden",selectedCasinoGame!=="video_poker");
   $("auroraPaytable").classList.toggle("hidden",selectedCasinoGame!=="aurora_slots");
+  $("bigEasyPanel").classList.toggle("hidden",selectedCasinoGame!=="big_easy");
+  $("casinoPlayButton").classList.toggle("hidden",selectedCasinoGame==="big_easy");
   document.querySelectorAll("[data-casino-game]").forEach(b=>b.classList.toggle("selected",b.dataset.casinoGame===selectedCasinoGame));
   const names={slots:"🎰 SNURRA HJULEN",aurora_slots:"🌌 SNURRA AURORA",roulette:"🎡 SNURRA RULETTEN",blackjack:"🂡 STARTA BLACKJACK",video_poker:videoPokerSessionId?"🃏 BYT KORT":"🃏 DEALA KORT"};
   $("casinoPlayButton").textContent=names[selectedCasinoGame]||"SPELA";
 }
-document.querySelectorAll("[data-casino-game]").forEach(b=>b.addEventListener("click",()=>{selectedCasinoGame=b.dataset.casinoGame;blackjackSessionId=null;updateCasinoControls();$("casinoMessage").className="message";}));
+document.querySelectorAll("[data-casino-game]").forEach(b=>b.addEventListener("click",async()=>{
+  selectedCasinoGame=b.dataset.casinoGame;blackjackSessionId=null;updateCasinoControls();$("casinoMessage").className="message";
+  if(selectedCasinoGame==="big_easy" && !$("bigEasyPanel").dataset.initialized){
+    $("bigEasyPanel").textContent="Laddar The Big Easy…";
+    try{
+      const module=await import("./big-easy.js?v=1");
+      module.initBigEasy({container:$("bigEasyPanel"),casinoApi,onBalance:value=>{$("playerBalance").textContent=value+" poäng";},escapeHtml});
+    }catch(error){$("bigEasyPanel").textContent="Big Easy kunde inte laddas: "+error.message;}
+  }
+}));
 let videoPokerSessionId=null,videoPokerDoubleSessionId=null,videoPokerCards=[],videoPokerHolds=[];
 const vpSuits=["♠","♥","♦","♣"],vpRanks=["2","3","4","5","6","7","8","9","10","J","Q","K","A"];
 function vpCardHtml(card,index){const rank=vpRanks[card%13],suit=vpSuits[Math.floor(card/13)],red=suit==="♥"||suit==="♦",held=videoPokerHolds.includes(index);return '<button type="button" class="video-poker-card '+(red?'red-suit ':'')+(held?'held':'')+'" data-vp-card="'+index+'" '+(!videoPokerSessionId?'disabled':'')+'><span class="rank">'+rank+'</span><span class="suit">'+suit+'</span><small>'+(held?'HÅLLS':'TRYCK FÖR HÅLL')+'</small></button>';}
