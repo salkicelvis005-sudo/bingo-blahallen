@@ -1159,7 +1159,7 @@ document.querySelectorAll("[data-casino-game]").forEach(b=>b.addEventListener("c
   if(selectedCasinoGame==="big_easy" && !$("bigEasyPanel").dataset.initialized){
     $("bigEasyPanel").textContent="Laddar The Big Easy…";
     try{
-      const module=await import("./big-easy.js?v=15");
+      const module=await import("./big-easy.js?v=16");
       module.initBigEasy({container:$("bigEasyPanel"),casinoApi,getBet:()=>$("casinoBet").value,onBalance:value=>{$("playerBalance").textContent=value+" poäng";},escapeHtml});
     }catch(error){$("bigEasyPanel").textContent="Big Easy kunde inte laddas: "+error.message;}
   }
