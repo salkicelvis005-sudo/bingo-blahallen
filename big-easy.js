@@ -90,7 +90,12 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
       const response = freeSpin
         ? await casinoApi("big_easy_free_spin", { round_id: roundId })
         : await casinoApi("big_easy_spin", { bet });
-      const result = response.result || response;
+      // big_easy_spin is returned by casino-api inside { success, round }.
+      // The SQL RPC nests the visible game data one level deeper in round.result.
+      const payload = response.round || response.result || response;
+      const result = payload.result && typeof payload.result === "object"
+        ? { ...payload, ...payload.result }
+        : payload;
       roundId = result.round_id || result.id || roundId;
       renderGrid(result.grid);
       $("bigEasyStatus").textContent = "Vinst: " + Number(result.payout || 0) +
