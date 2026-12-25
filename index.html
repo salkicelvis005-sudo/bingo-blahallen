@@ -1126,6 +1126,7 @@ function updateCasinoControls(){
   $("videoPokerPanel").classList.toggle("hidden",selectedCasinoGame!=="video_poker");
   $("auroraPaytable").classList.toggle("hidden",selectedCasinoGame!=="aurora_slots");
   $("bigEasyPanel").classList.toggle("hidden",selectedCasinoGame!=="big_easy");
+  $("casinoResult").classList.toggle("hidden",selectedCasinoGame==="big_easy");
   $("casinoPlayButton").classList.toggle("hidden",selectedCasinoGame==="big_easy");
   document.querySelectorAll("[data-casino-game]").forEach(b=>b.classList.toggle("selected",b.dataset.casinoGame===selectedCasinoGame));
   const names={slots:"🎰 SNURRA HJULEN",aurora_slots:"🌌 SNURRA AURORA",roulette:"🎡 SNURRA RULETTEN",blackjack:"🂡 STARTA BLACKJACK",video_poker:videoPokerSessionId?"🃏 BYT KORT":"🃏 DEALA KORT"};
@@ -1137,7 +1138,7 @@ document.querySelectorAll("[data-casino-game]").forEach(b=>b.addEventListener("c
     $("bigEasyPanel").textContent="Laddar The Big Easy…";
     try{
       const module=await import("./big-easy.js?v=1");
-      module.initBigEasy({container:$("bigEasyPanel"),casinoApi,onBalance:value=>{$("playerBalance").textContent=value+" poäng";},escapeHtml});
+      module.initBigEasy({container:$("bigEasyPanel"),casinoApi,getBet:()=>$("casinoBet").value,onBalance:value=>{$("playerBalance").textContent=value+" poäng";},escapeHtml});
     }catch(error){$("bigEasyPanel").textContent="Big Easy kunde inte laddas: "+error.message;}
   }
 }));
