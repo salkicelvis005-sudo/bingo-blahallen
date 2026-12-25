@@ -1252,8 +1252,10 @@ function renderCasinoHistory(rows){
   rows=rows.slice(0,5);
   $("casinoHistory").innerHTML=rows.length?rows.map(r=>{
     const symbols=(r.result&&r.result.symbols)?r.result.symbols.join(" "):"";
-    const detail=symbols?'<br><span class="muted">'+escapeHtml(symbols)+'</span>':"";
-    const outcome=r.choice==="aurora_bonus"?(Number(r.payout)>0?"Nettovinst +"+(Number(r.payout)-Number(r.bet))+" p":"−"+Number(r.bet)+" p"):(r.game_type==="slots"?(Number(r.payout)>0?"Vinst +"+Number(r.payout)+" p":"−"+Number(r.bet)+" p"):(Number(r.payout)>0?"Utbetalt "+Number(r.payout)+" p (netto "+(Number(r.payout)-Number(r.bet)>=0?"+":"")+(Number(r.payout)-Number(r.bet))+")":"−"+Number(r.bet)+" p"));
+    const vpDouble=r.game_type==="video_poker_double";
+    const cardResult=vpDouble?(String(r.result?.rank||"")+(String(r.result?.suit||""))):"";
+    const detail=vpDouble?'<br><span class="muted">Valde: '+(r.choice==="red"?"RÖTT":"SVART")+' · Kortet blev: '+escapeHtml(cardResult)+' ('+(r.result?.color==="red"?"RÖTT":"SVART")+') · '+(r.result?.won?"RÄTT":"FEL")+'</span>':(symbols?'<br><span class="muted">'+escapeHtml(symbols)+'</span>':"");
+    const outcome=vpDouble?(r.result?.won?"Dubblerade till "+Number(r.result?.current_win||0)+" p":"Dubbleringen förlorad"):(r.choice==="aurora_bonus"?(Number(r.payout)>0?"Nettovinst +"+(Number(r.payout)-Number(r.bet))+" p":"−"+Number(r.bet)+" p"):(r.game_type==="slots"?(Number(r.payout)>0?"Vinst +"+Number(r.payout)+" p":"−"+Number(r.bet)+" p"):(Number(r.payout)>0?"Utbetalt "+Number(r.payout)+" p (netto "+(Number(r.payout)-Number(r.bet)>=0?"+":"")+(Number(r.payout)-Number(r.bet))+")":"−"+Number(r.bet)+" p")));
     return '<div class="casino-history-row"><span>'+escapeHtml(r.choice==="aurora_bonus"?"Aurora Bonus":casinoGameName(r.game_type))+' · Insats '+Number(r.bet)+' p'+detail+'</span><strong style="color:'+(Number(r.payout)>=Number(r.bet)?'#83e7ad':'#ffb4b4')+'">'+outcome+'</strong></div>';
   }).join(""):"Inga casinospel ännu.";
 }
