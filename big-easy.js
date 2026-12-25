@@ -165,9 +165,9 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
         : payload;
       roundId = result.round_id || result.id || roundId;
       const lineWins = Array.isArray(result.line_wins) ? result.line_wins : [];
+      const totalWin = Number(result.payout || 0);
       renderGrid(result.grid, lineWins);
       playResultSound(totalWin > 0);
-      const totalWin = Number(result.payout || 0);
       const netWin = freeSpin ? totalWin : totalWin - bet;
       $("bigEasyStatus").innerHTML = "Utbetalt: " + totalWin +
         " poäng · Netto: " + (netWin > 0 ? "+" : "") + netWin +
