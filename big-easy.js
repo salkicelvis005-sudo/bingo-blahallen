@@ -5,10 +5,16 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
   container.dataset.initialized = "true";
   container.innerHTML = `
     <style>
-      .big-easy-isolated{margin-top:12px;padding:14px;border:1px solid #456b9d;border-radius:14px;background:linear-gradient(145deg,#102b54,#071a38)}
-      .big-easy-isolated h3{margin:4px 0 8px;color:#ffe7a4}
-      .big-easy-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:14px 0}
-      .big-easy-cell{display:grid;place-items:center;min-height:54px;border-radius:9px;background:linear-gradient(145deg,#fff1c8,#c99a53);font-size:clamp(22px,6vw,32px);color:#18233a}
+      .big-easy-isolated{margin-top:12px;padding:14px;border:3px solid #b98531;border-radius:12px;background:radial-gradient(ellipse at 50% 0%,#27416b 0%,#09142b 65%,#050b18 100%);box-shadow:inset 0 0 0 2px #402b18,0 12px 30px #0009}
+      .big-easy-isolated h3{margin:4px 0 8px;color:#ffe29a;text-align:center;letter-spacing:1px;text-shadow:0 2px 8px #f0ad37}
+      .big-easy-isolated>p{color:#e8d6ad;text-align:center}
+      .big-easy-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:14px 0;padding:7px;border:3px solid #bd8731;border-radius:5px;background:linear-gradient(135deg,#101d39,#050b19);box-shadow:0 0 0 2px #392719,inset 0 0 18px #000}
+      .big-easy-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:clamp(72px,19vw,112px);padding:4px 1px;border:1px solid #d5a64e;border-radius:3px;background:linear-gradient(145deg,#183d65,#071a35 70%);color:#fff1c6;box-shadow:inset 0 0 14px #0009;overflow:hidden}
+      .big-easy-cell .be-symbol{font-size:clamp(24px,7vw,42px);line-height:1.05;filter:drop-shadow(0 2px 2px #000)}
+      .big-easy-cell .be-label{font-size:clamp(8px,2.1vw,11px);font-weight:800;letter-spacing:.3px;text-align:center;color:#f8d88c;line-height:1.1}
+      .big-easy-cell.be-wild{background:radial-gradient(circle,#173e68,#07101f);border:2px solid #ff55d8;box-shadow:inset 0 0 18px #6b2a99,0 0 8px #ff42d5}
+      .big-easy-cell.be-wild .be-symbol{font-size:clamp(13px,3.8vw,20px);font-weight:1000;letter-spacing:-1px;color:#ff8cf1;text-shadow:0 0 5px #ff24d0,0 0 12px #00eaff}
+      .big-easy-cell.be-scatter{border-color:#e4bd67;box-shadow:inset 0 0 14px #d18a28}
       .big-easy-isolated #bigEasyBonusPanel{padding:12px;margin-top:12px;border:1px solid #d5b45d;border-radius:12px;background:#102b54}
       .big-easy-isolated #bigEasyBonusChoices{display:flex;flex-wrap:wrap;gap:8px}
       .big-easy-isolated #bigEasyError{color:#ffb4b4}
@@ -34,9 +40,22 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
   const setBusy = value => { busy = value; $("bigEasySpin").disabled = value; };
 
   function renderGrid(grid) {
-    $("bigEasyGrid").innerHTML = (grid || []).flat().map(symbol =>
-      '<span class="big-easy-cell">' + escapeHtml(String(symbol)) + '</span>'
-    ).join("");
+    const symbols = {
+      "🎺": ["🎺", "JAZZTRUMPET"],
+      "🥃": ["🥃", "BOURBON"],
+      "🎷": ["🎷", "SAXOFON"],
+      "🎹": ["🎹", "PIANO"],
+      "🌃": ["🌃", "BOURBON ST."],
+      "🏮": ["🏮", "BONUSLJUS"],
+      "🎼": ["🎼", "JAZZMUSIK"],
+      "BIG": ["the BIG easy", "WILD · BONUS"]
+    };
+    $("bigEasyGrid").innerHTML = (grid || []).flat().map(symbol => {
+      const item = symbols[String(symbol)] || [String(symbol), ""];
+      const wild = String(symbol) === "BIG";
+      const scatter = String(symbol) === "🏮";
+      return '<span class="big-easy-cell '+(wild?'be-wild ': '')+(scatter?'be-scatter':'')+'"><span class="be-symbol">'+escapeHtml(item[0])+'</span><span class="be-label">'+escapeHtml(item[1])+'</span></span>';
+    }).join("");
   }
 
   function renderBonus(data) {
