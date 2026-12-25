@@ -15,13 +15,20 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
       .big-easy-cell.be-wild{background:radial-gradient(circle,#173e68,#07101f);border:2px solid #ff55d8;box-shadow:inset 0 0 18px #6b2a99,0 0 8px #ff42d5}
       .big-easy-cell.be-wild .be-symbol{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-width:0;font-size:clamp(9px,2.4vw,14px);font-weight:1000;letter-spacing:0;color:#ff8cf1;text-shadow:0 0 5px #ff24d0,0 0 12px #00eaff;line-height:1;white-space:normal;overflow-wrap:anywhere}
       .big-easy-cell.be-scatter{border-color:#e4bd67;box-shadow:inset 0 0 14px #d18a28}
+      .big-easy-logo-small{font-size:.58em;color:#3cff9b;letter-spacing:1px;text-shadow:0 0 5px #00ff9d}
+      .big-easy-logo-big{font-family:Georgia,serif;font-size:1.55em;color:#ff8be9;text-shadow:0 0 4px #ff28d7,0 0 9px #ff28d7,0 0 15px #00d9ff}
+      .big-easy-logo-easy{font-size:.7em;color:#9dff64;font-style:italic;text-shadow:0 0 7px #65ff3d}
       .big-easy-isolated #bigEasyBonusPanel{padding:12px;margin-top:12px;border:1px solid #d5b45d;border-radius:12px;background:#102b54}
       .big-easy-isolated #bigEasyBonusChoices{display:flex;flex-wrap:wrap;gap:8px}
       .big-easy-isolated #bigEasyError{color:#ffb4b4}
     </style>
     <section class="big-easy-isolated">
       <h3>🎷 THE BIG EASY</h3>
-      <p>Fem hjul · 20 vinstlinjer · bonusrunda</p>\n      <div class="big-easy-help"><strong>Så fungerar symbolerna:</strong><br>🏮 <strong>BONUS:</strong> 3 eller fler lampor var som helst ger extra bonusutbetalning (3 = 4× insatsen, 4 = 11×, 5 eller fler = 20×).<br>🌟 <strong>the BIG easy:</strong> BIG är en WILD-symbol som kan ersätta vanliga symboler på vinstlinjer. 3 eller fler BIG-symboler var som helst startar dessutom bonusval: välj jazzklubb, sedan instrumentmultiplikator och spela gratissnurr.</div>
+      <p>5 hjul · 3 rader · 20 fasta vinstlinjer</p>
+      <div class="big-easy-help"><strong>Spelregler – The Big Easy</strong><br>
+      <strong>🌟 The Big Easy (WILD/BONUS):</strong> Ersätter alla vanliga symboler, men inte månen. 3, 4 eller 5 logotyper på intilliggande hjul utlöser gratissnurr. Välj först jazzklubb för antal snurr och sedan instrument för multiplikator.<br>
+      <strong>🌙 Måne (SCATTER):</strong> 3, 4 eller 5 månar var som helst på hjulen ger 4×, 11× eller 20× den totala insatsen. Månen utlöser inte gratissnurr.<br>
+      <strong>Vinstlinjer:</strong> Symbolerna måste ligga på en av de 20 linjerna och på hjul i följd från vänster. Endast högsta vinst per linje betalas. Olika vinstlinjer summeras.</div>
       <div id="bigEasyGrid" class="big-easy-grid" aria-live="polite"></div>
       <div id="bigEasyStatus" class="casino-result">Välj insats ovan och tryck på SPIN för att börja.</div>
       <div id="bigEasyBonusPanel" hidden>
@@ -46,14 +53,14 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
       "🎷": ["🎷", "SAX"],
       "🎹": ["🎹", "PIANO"],
       "🌃": ["🌃", "GATAN"],
-      "🏮": ["🏮", "BONUS"],
+      "🌙": ["🌙", "SCATTER"],
       "🎼": ["🎼", "JAZZMUSIK"],
       "BIG": ["the BIG easy", "WILD · BONUS"]
     };
     $("bigEasyGrid").innerHTML = (grid || []).flat().map(symbol => {
       const item = symbols[String(symbol)] || [String(symbol), ""];
       const wild = String(symbol) === "BIG";
-      const scatter = String(symbol) === "🏮";
+      const scatter = String(symbol) === "🌙";
       const symbolMarkup = wild
         ? '<span class="be-symbol"><span class="big-easy-logo-small">the</span><span class="big-easy-logo-big">BIG</span><span class="big-easy-logo-easy">easy</span></span>'
         : '<span class="be-symbol">'+escapeHtml(item[0])+'</span>';
