@@ -1,5 +1,5 @@
 // Isolated Big Easy module. It is intentionally loaded only when the player opens Big Easy.
-export function initBigEasy({ container, casinoApi, onBalance, escapeHtml }) {
+export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBet }) {
   if (!container) throw new Error("Big Easy-panelen saknas.");
   if (container.dataset.initialized === "true") return;
   container.dataset.initialized = "true";
@@ -7,15 +7,14 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml }) {
     <section class="big-easy-isolated">
       <h3>🎷 THE BIG EASY</h3>
       <p>Fem hjul · 20 vinstlinjer · bonusrunda</p>
-      <label>Insats i poäng <input id="bigEasyBet" type="number" min="20" step="20" value="100"></label>
       <div id="bigEasyGrid" class="big-easy-grid" aria-live="polite"></div>
-      <div id="bigEasyStatus" class="big-easy-status">Tryck på SPIN för att börja.</div>
+      <div id="bigEasyStatus" class="casino-result">Välj insats ovan och tryck på SPIN för att börja.</div>
       <div id="bigEasyBonusPanel" hidden>
         <h4 id="bigEasyBonusTitle">Bonus</h4>
         <p id="bigEasyBonusText"></p>
         <div id="bigEasyBonusChoices"></div>
       </div>
-      <button type="button" id="bigEasySpin">🎰 SPIN</button>
+      <button type="button" class="primary" id="bigEasySpin" style="width:100%;margin-top:12px">🎰 SPIN</button>
       <p id="bigEasyError" role="status"></p>
     </section>`;
   const $ = id => container.querySelector("#" + id);
@@ -71,7 +70,7 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml }) {
 
   async function spin(freeSpin = false) {
     if (busy) return;
-    const bet = Number($("bigEasyBet").value);
+    const bet = Number(getBet?.());
     if (!freeSpin && (!Number.isInteger(bet) || bet < 20 || bet % 20 !== 0)) {
       showError(new Error("Insatsen måste vara minst 20 poäng och delbar med 20."));
       return;
