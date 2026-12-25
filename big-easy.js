@@ -41,8 +41,9 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
         <div id="bigEasyGrid" class="big-easy-grid" aria-live="polite"></div>
         <svg id="bigEasyPaylines" class="big-easy-paylines" aria-hidden="true"></svg>
       </div>
-      <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0">
+      <div style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0">
         <button type="button" class="secondary" id="bigEasySound" aria-pressed="false">🔇 Ljud av</button>
+        <div id="bigEasyBalance" class="secondary" style="padding:12px 16px;border-radius:10px;font-weight:800;background:linear-gradient(135deg,#174b46,#0b302f);border:1px solid #53d6ad;color:#d8fff1">💰 Saldo: — poäng</div>
       </div>
       <div id="bigEasyStatus" class="casino-result">Välj insats ovan och tryck på SPIN för att börja.</div>
       <div id="bigEasyBonusPanel" hidden>
@@ -54,6 +55,8 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
       <p id="bigEasyError" role="status"></p>
     </section>`;
   const $ = id => container.querySelector("#" + id);
+  const initialBalance = document.querySelector("#playerBalance")?.textContent || "—";
+  $("bigEasyBalance").textContent = "💰 Saldo: " + initialBalance;
   let roundId = null;
   let busy = false;
   let soundEnabled = false;
@@ -214,6 +217,7 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
       roundId = result.round_id || result.id || roundId;
       const lineWins = Array.isArray(result.line_wins) ? result.line_wins : [];
       const totalWin = Number(result.payout || 0);
+      if (result.balance !== undefined) $("bigEasyBalance").textContent = "💰 Saldo: " + Number(result.balance).toLocaleString("sv-SE") + " poäng";
       renderGrid(result.grid, lineWins);
       playResultSound(totalWin > 0);
       $("bigEasyStatus").innerHTML = "Vinst: " + totalWin +
