@@ -158,7 +158,7 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
 
   window.addEventListener("resize", drawPaylines);
 
-  function renderBonus(data) {
+  function renderBonus(data, announcement = "") {
     const panel = $("bigEasyBonusPanel");
     const choices = $("bigEasyBonusChoices");
     choices.innerHTML = "";
@@ -166,18 +166,23 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
     if (step === "club" || step === "instrument") {
       panel.hidden = false;
       $("bigEasyBonusTitle").textContent = step === "club" ? "Välj jazzklubb" : "Välj instrument";
-      $("bigEasyBonusText").textContent = step === "club" ? "Välj antal gratissnurr." : "Välj bonusmultiplikator.";
+      $("bigEasyBonusText").textContent = announcement || (step === "club" ? "Välj ett hemligt val. Antalet gratissnurr avslöjas efteråt!" : "Välj bonusmultiplikator.");
       const values = step === "club" ? data.bonus_choices?.club_spins : (data.instrument_multipliers || data.bonus_choices?.instrument_multipliers);
-      (values || []).forEach(value => {
+      (values || []).forEach((value, index) => {
         const button = document.createElement("button");
         button.type = "button";
-        button.textContent = step === "club" ? value + " gratissnurr" : value + "×";
+        const clubNames = ["🎷 Jazzklubb 1", "🎺 Jazzklubb 2", "🎹 Jazzklubb 3"];
+        button.textContent = step === "club" ? (clubNames[index] || ("🎵 Hemligt val " + (index + 1))) : value + "×";
         button.addEventListener("click", async () => {
           button.disabled = true;
           try {
             const result = await casinoApi(step === "club" ? "big_easy_choose_club" : "big_easy_choose_instrument",
               step === "club" ? { round_id: roundId, spins: value } : { round_id: roundId, multiplier: value });
-            renderBonus(result.result);
+            if (step === "club") {
+              renderBonus(result.result, "Du valde " + button.textContent + " och fick " + value + " gratissnurr! Välj nu ditt bonusinstrument.");
+            } else {
+              renderBonus(result.result);
+            }
           } catch (error) { showError(error); button.disabled = false; }
         });
         choices.appendChild(button);
