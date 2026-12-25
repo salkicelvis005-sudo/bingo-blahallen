@@ -4,6 +4,15 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
   if (container.dataset.initialized === "true") return;
   container.dataset.initialized = "true";
   container.innerHTML = `
+    <style>
+      .big-easy-isolated{margin-top:12px;padding:14px;border:1px solid #456b9d;border-radius:14px;background:linear-gradient(145deg,#102b54,#071a38)}
+      .big-easy-isolated h3{margin:4px 0 8px;color:#ffe7a4}
+      .big-easy-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:14px 0}
+      .big-easy-cell{display:grid;place-items:center;min-height:54px;border-radius:9px;background:linear-gradient(145deg,#fff1c8,#c99a53);font-size:clamp(22px,6vw,32px);color:#18233a}
+      .big-easy-isolated #bigEasyBonusPanel{padding:12px;margin-top:12px;border:1px solid #d5b45d;border-radius:12px;background:#102b54}
+      .big-easy-isolated #bigEasyBonusChoices{display:flex;flex-wrap:wrap;gap:8px}
+      .big-easy-isolated #bigEasyError{color:#ffb4b4}
+    </style>
     <section class="big-easy-isolated">
       <h3>🎷 THE BIG EASY</h3>
       <p>Fem hjul · 20 vinstlinjer · bonusrunda</p>
