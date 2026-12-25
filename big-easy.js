@@ -41,7 +41,7 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
 
   function renderGrid(grid) {
     const symbols = {
-      "🎺": ["🎺", "TRUMPET"],
+      "🎺": ["🎺", "TRUMP"],
       "🥃": ["🥃", "BOURBON"],
       "🎷": ["🎷", "SAX"],
       "🎹": ["🎹", "PIANO"],
@@ -120,8 +120,19 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
         : payload;
       roundId = result.round_id || result.id || roundId;
       renderGrid(result.grid);
-      $("bigEasyStatus").textContent = "Vinst: " + Number(result.payout || 0) +
-        " poäng · Gratissnurr kvar: " + Number(result.free_spins_remaining || 0);
+      const lineWins = Array.isArray(result.line_wins) ? result.line_wins : [];
+      const totalWin = Number(result.payout || 0);
+      $("bigEasyStatus").innerHTML = "Vinst: " + totalWin +
+        " poäng · Gratissnurr kvar: " + Number(result.free_spins_remaining || 0) +
+        (lineWins.length
+          ? '<div class="big-easy-win-details"><strong>' + lineWins.length +
+            ' vinstlinje(r)</strong><br>' + lineWins.map((win, index) =>
+              'Linje ' + (Number(win.line_number || index + 1)) + ': ' +
+              escapeHtml(String(win.symbol || '')) + ' × ' +
+              Number(win.count || 0) + ' symboler · ' +
+              Number(win.multiplier || 0) + '×'
+            ).join('<br>') + '</div>'
+          : '<div class="big-easy-win-details">Ingen vinstlinje den här gången. Två eller färre matchande symboler ger ingen linjevinst.</div>');
       if (result.balance !== undefined) onBalance?.(Number(result.balance));
       renderBonus(result);
     } catch (error) { showError(error); }
