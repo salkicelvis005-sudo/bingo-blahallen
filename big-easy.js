@@ -10,7 +10,7 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
       .big-easy-isolated>p{color:#e8d6ad;text-align:center}\n      .big-easy-help{margin:10px 0;padding:10px;border:1px solid #5479a8;border-radius:9px;background:#071a35;color:#d8e7ff;font-size:12px;line-height:1.5}\n      .big-easy-help strong{color:#ffe29a}
       .big-easy-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:14px 0;padding:7px;border:3px solid #bd8731;border-radius:5px;background:linear-gradient(135deg,#101d39,#050b19);box-shadow:0 0 0 2px #392719,inset 0 0 18px #000}
       .big-easy-grid-wrap{position:relative}
-      .big-easy-paylines{position:absolute;inset:14px 0 0;width:100%;height:calc(100% - 14px);overflow:visible;pointer-events:none;z-index:6}
+      .big-easy-paylines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:6}
       .big-easy-payline{fill:none;stroke:#8affd0;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #00ffae) drop-shadow(0 0 9px #00ffae);opacity:.95}
       .big-easy-payline-dot{fill:#fff6bd;stroke:#00e99b;stroke-width:3;filter:drop-shadow(0 0 5px #00ffae)}
       .big-easy-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:clamp(72px,19vw,112px);padding:4px 1px;border:1px solid #d5a64e;border-radius:3px;background:linear-gradient(145deg,#183d65,#071a35 70%);color:#fff1c6;box-shadow:inset 0 0 14px #0009;overflow:hidden}
