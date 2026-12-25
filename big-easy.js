@@ -141,7 +141,7 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
       "🌃": ["🌃", "GATAN"],
       "🌙": ["🌙", "SCATTER"],
       "🎼": ["🎼", "JAZZMUSIK"],
-      "🎟️": ["🎟️", "TOMRUTA"],
+      " ": ["", ""],
       "BIG": ["the BIG easy", "WILD · BONUS"]
     };
     $("bigEasyGrid").innerHTML = (grid || []).flat().map((symbol, index) => {
