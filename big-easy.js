@@ -216,9 +216,7 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
       const totalWin = Number(result.payout || 0);
       renderGrid(result.grid, lineWins);
       playResultSound(totalWin > 0);
-      const netWin = freeSpin ? totalWin : totalWin - bet;
-      $("bigEasyStatus").innerHTML = "Utbetalt: " + totalWin +
-        " poäng · Netto: " + (netWin > 0 ? "+" : "") + netWin +
+      $("bigEasyStatus").innerHTML = "Vinst: " + totalWin +
         " poäng · Gratissnurr kvar: " + Number(result.free_spins_remaining || 0) +
         (lineWins.length
           ? '<div class="big-easy-win-details"><strong>' + lineWins.length +
