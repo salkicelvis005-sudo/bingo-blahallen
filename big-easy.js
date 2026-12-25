@@ -224,7 +224,7 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
               'Linje ' + (Number(win.line_number || index + 1)) + ': ' +
               escapeHtml(String(win.symbol || '')) + ' × ' +
               Number(win.count || 0) + ' symboler · ' +
-              Number(win.multiplier || 0) + '×'
+              Math.round((bet / 20) * Number(win.multiplier || 0)) + ' poäng'
             ).join('<br>') + '</div>'
           : '<div class="big-easy-win-details">Ingen vinstlinje den här gången. Två eller färre matchande symboler ger ingen linjevinst.</div>');
       if (result.balance !== undefined) onBalance?.(Number(result.balance));
