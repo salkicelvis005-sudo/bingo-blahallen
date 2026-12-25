@@ -15,6 +15,10 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
       .big-easy-cell.be-wild{background:radial-gradient(circle,#173e68,#07101f);border:2px solid #ff55d8;box-shadow:inset 0 0 18px #6b2a99,0 0 8px #ff42d5}
       .big-easy-cell.be-wild .be-symbol{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-width:0;font-size:clamp(9px,2.4vw,14px);font-weight:1000;letter-spacing:0;color:#ff8cf1;text-shadow:0 0 5px #ff24d0,0 0 12px #00eaff;line-height:1;white-space:normal;overflow-wrap:anywhere}
       .big-easy-cell.be-scatter{border-color:#e4bd67;box-shadow:inset 0 0 14px #d18a28}
+      .big-easy-cell.be-reveal{animation:beReveal .42s ease both;animation-delay:calc(var(--be-index,0)*45ms)}
+      .big-easy-cell.be-win{outline:3px solid #65ffbd;outline-offset:-3px;box-shadow:0 0 14px #4dffb0,inset 0 0 18px #2aff9b55}
+      @keyframes beReveal{0%{opacity:.35;transform:translateY(-9px) scale(.94);filter:brightness(1.7)}100%{opacity:1;transform:translateY(0) scale(1);filter:brightness(1)}}
+      @media(prefers-reduced-motion:reduce){.big-easy-cell.be-reveal{animation:none}}
       .big-easy-logo-small{font-size:.58em;color:#3cff9b;letter-spacing:1px;text-shadow:0 0 5px #00ff9d}
       .big-easy-logo-big{font-family:Georgia,serif;font-size:1.55em;color:#ff8be9;text-shadow:0 0 4px #ff28d7,0 0 9px #ff28d7,0 0 15px #00d9ff}
       .big-easy-logo-easy{font-size:.7em;color:#9dff64;font-style:italic;text-shadow:0 0 7px #65ff3d}
@@ -30,6 +34,9 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
       <strong>🌙 Måne (SCATTER):</strong> 3, 4 eller 5 månar var som helst på hjulen ger 4×, 11× eller 20× den totala insatsen. Månen utlöser inte gratissnurr.<br>
       <strong>Vinstlinjer:</strong> Symbolerna måste ligga på en av de 20 linjerna och på hjul i följd från vänster. Endast högsta vinst per linje betalas. Olika vinstlinjer summeras.</div>
       <div id="bigEasyGrid" class="big-easy-grid" aria-live="polite"></div>
+      <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0">
+        <button type="button" class="secondary" id="bigEasySound" aria-pressed="false">🔇 Ljud av</button>
+      </div>
       <div id="bigEasyStatus" class="casino-result">Välj insats ovan och tryck på SPIN för att börja.</div>
       <div id="bigEasyBonusPanel" hidden>
         <h4 id="bigEasyBonusTitle">Bonus</h4>
@@ -42,11 +49,42 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
   const $ = id => container.querySelector("#" + id);
   let roundId = null;
   let busy = false;
+  let soundEnabled = false;
+  let audioContext = null;
+
+  function playResultSound(won) {
+    if (!soundEnabled) return;
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) return;
+      audioContext ||= new Audio();
+      if (audioContext.state === "suspended") audioContext.resume();
+      const notes = won ? [523.25, 659.25, 783.99] : [392, 329.63];
+      notes.forEach((frequency, index) => {
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(0.0001, audioContext.currentTime + index * 0.13);
+        gain.gain.exponentialRampToValueAtTime(0.08, audioContext.currentTime + index * 0.13 + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + index * 0.13 + 0.22);
+        oscillator.connect(gain); gain.connect(audioContext.destination);
+        oscillator.start(audioContext.currentTime + index * 0.13);
+        oscillator.stop(audioContext.currentTime + index * 0.13 + 0.24);
+      });
+    } catch (error) { /* Sound is optional; gameplay must still work. */ }
+  }
 
   const showError = error => { $("bigEasyError").textContent = error?.message || String(error); };
   const setBusy = value => { busy = value; $("bigEasySpin").disabled = value; };
 
-  function renderGrid(grid) {
+  function renderGrid(grid, lineWins = []) {
+    const winningCells = new Set();
+    (lineWins || []).forEach(win => (win.positions || []).forEach(pos => {
+      if (Number.isInteger(Number(pos.row)) && Number.isInteger(Number(pos.col))) {
+        winningCells.add(Number(pos.row) * 5 + Number(pos.col));
+      }
+    }));
     const symbols = {
       "🎺": ["🎺", "TRUMP"],
       "🥃": ["🥃", "BOURBON"],
@@ -57,14 +95,14 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
       "🎼": ["🎼", "JAZZMUSIK"],
       "BIG": ["the BIG easy", "WILD · BONUS"]
     };
-    $("bigEasyGrid").innerHTML = (grid || []).flat().map(symbol => {
+    $("bigEasyGrid").innerHTML = (grid || []).flat().map((symbol, index) => {
       const item = symbols[String(symbol)] || [String(symbol), ""];
       const wild = String(symbol) === "BIG";
       const scatter = String(symbol) === "🌙";
       const symbolMarkup = wild
         ? '<span class="be-symbol"><span class="big-easy-logo-small">the</span><span class="big-easy-logo-big">BIG</span><span class="big-easy-logo-easy">easy</span></span>'
         : '<span class="be-symbol">'+escapeHtml(item[0])+'</span>';
-      return '<span class="big-easy-cell '+(wild?'be-wild ': '')+(scatter?'be-scatter':'')+'">'+symbolMarkup+'<span class="be-label">'+escapeHtml(item[1])+'</span></span>';
+      return '<span class="big-easy-cell be-reveal '+(wild?'be-wild ': '')+(scatter?'be-scatter ':'')+(winningCells.has(index)?'be-win':'')+'" style="--be-index:'+index+'">'+symbolMarkup+'<span class="be-label">'+escapeHtml(item[1])+'</span></span>';
     }).join("");
   }
 
@@ -126,8 +164,9 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
         ? { ...payload, ...payload.result }
         : payload;
       roundId = result.round_id || result.id || roundId;
-      renderGrid(result.grid);
       const lineWins = Array.isArray(result.line_wins) ? result.line_wins : [];
+      renderGrid(result.grid, lineWins);
+      playResultSound(totalWin > 0);
       const totalWin = Number(result.payout || 0);
       const netWin = freeSpin ? totalWin : totalWin - bet;
       $("bigEasyStatus").innerHTML = "Utbetalt: " + totalWin +
@@ -148,5 +187,11 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
     finally { setBusy(false); }
   }
 
+  $("bigEasySound").addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    $("bigEasySound").textContent = soundEnabled ? "🔊 Ljud på" : "🔇 Ljud av";
+    $("bigEasySound").setAttribute("aria-pressed", String(soundEnabled));
+    if (soundEnabled) playResultSound(false);
+  });
   $("bigEasySpin").addEventListener("click", () => spin(false));
 }
