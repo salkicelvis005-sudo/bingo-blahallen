@@ -9,6 +9,10 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
       .big-easy-isolated h3{margin:4px 0 8px;color:#ffe29a;text-align:center;letter-spacing:1px;text-shadow:0 2px 8px #f0ad37}
       .big-easy-isolated>p{color:#e8d6ad;text-align:center}\n      .big-easy-help{margin:10px 0;padding:10px;border:1px solid #5479a8;border-radius:9px;background:#071a35;color:#d8e7ff;font-size:12px;line-height:1.5}\n      .big-easy-help strong{color:#ffe29a}
       .big-easy-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:14px 0;padding:7px;border:3px solid #bd8731;border-radius:5px;background:linear-gradient(135deg,#101d39,#050b19);box-shadow:0 0 0 2px #392719,inset 0 0 18px #000}
+      .big-easy-grid-wrap{position:relative}
+      .big-easy-paylines{position:absolute;inset:14px 0 0;width:100%;height:calc(100% - 14px);overflow:visible;pointer-events:none;z-index:6}
+      .big-easy-payline{fill:none;stroke:#8affd0;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #00ffae) drop-shadow(0 0 9px #00ffae);opacity:.95}
+      .big-easy-payline-dot{fill:#fff6bd;stroke:#00e99b;stroke-width:3;filter:drop-shadow(0 0 5px #00ffae)}
       .big-easy-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:clamp(72px,19vw,112px);padding:4px 1px;border:1px solid #d5a64e;border-radius:3px;background:linear-gradient(145deg,#183d65,#071a35 70%);color:#fff1c6;box-shadow:inset 0 0 14px #0009;overflow:hidden}
       .big-easy-cell .be-symbol{font-size:clamp(24px,7vw,42px);line-height:1.05;filter:drop-shadow(0 2px 2px #000)}
       .big-easy-cell .be-label{font-size:clamp(8px,2.1vw,11px);font-weight:800;letter-spacing:.3px;text-align:center;color:#f8d88c;line-height:1.1}
@@ -33,7 +37,10 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
       <strong>🌟 The Big Easy (WILD/BONUS):</strong> Ersätter alla vanliga symboler, men inte månen. 3, 4 eller 5 logotyper på intilliggande hjul utlöser gratissnurr. Välj först jazzklubb för antal snurr och sedan instrument för multiplikator.<br>
       <strong>🌙 Måne (SCATTER):</strong> 3, 4 eller 5 månar var som helst på hjulen ger 4×, 11× eller 20× den totala insatsen. Månen utlöser inte gratissnurr.<br>
       <strong>Vinstlinjer:</strong> Symbolerna måste ligga på en av de 20 linjerna och på hjul i följd från vänster. Endast högsta vinst per linje betalas. Olika vinstlinjer summeras.</div>
-      <div id="bigEasyGrid" class="big-easy-grid" aria-live="polite"></div>
+      <div id="bigEasyGridWrap" class="big-easy-grid-wrap">
+        <div id="bigEasyGrid" class="big-easy-grid" aria-live="polite"></div>
+        <svg id="bigEasyPaylines" class="big-easy-paylines" aria-hidden="true"></svg>
+      </div>
       <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0">
         <button type="button" class="secondary" id="bigEasySound" aria-pressed="false">🔇 Ljud av</button>
       </div>
@@ -78,7 +85,45 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
   const showError = error => { $("bigEasyError").textContent = error?.message || String(error); };
   const setBusy = value => { busy = value; $("bigEasySpin").disabled = value; };
 
+  let lastLineWins = [];
+
+  function drawPaylines() {
+    const svg = $("bigEasyPaylines");
+    const wrap = $("bigEasyGridWrap");
+    const gridEl = $("bigEasyGrid");
+    if (!svg || !wrap || !gridEl) return;
+    const wrapRect = wrap.getBoundingClientRect();
+    const gridRect = gridEl.getBoundingClientRect();
+    svg.setAttribute("viewBox", "0 0 " + wrapRect.width + " " + wrapRect.height);
+    svg.innerHTML = "";
+    (lastLineWins || []).forEach(win => {
+      const positions = (win.positions || []).slice().sort((a,b) => Number(a.col)-Number(b.col));
+      if (positions.length < 3) return;
+      const points = positions.map(pos => {
+        const cell = gridEl.children[Number(pos.row) * 5 + Number(pos.col)];
+        if (!cell) return null;
+        const rect = cell.getBoundingClientRect();
+        return (rect.left - wrapRect.left + rect.width / 2) + "," +
+          (rect.top - wrapRect.top + rect.height / 2);
+      }).filter(Boolean);
+      if (points.length < 3) return;
+      const ns = "http://www.w3.org/2000/svg";
+      const line = document.createElementNS(ns, "polyline");
+      line.setAttribute("points", points.join(" "));
+      line.setAttribute("class", "big-easy-payline");
+      svg.appendChild(line);
+      points.forEach(point => {
+        const [cx,cy] = point.split(",");
+        const dot = document.createElementNS(ns, "circle");
+        dot.setAttribute("cx", cx); dot.setAttribute("cy", cy);
+        dot.setAttribute("r", "5"); dot.setAttribute("class", "big-easy-payline-dot");
+        svg.appendChild(dot);
+      });
+    });
+  }
+
   function renderGrid(grid, lineWins = []) {
+    lastLineWins = Array.isArray(lineWins) ? lineWins : [];
     const winningCells = new Set();
     (lineWins || []).forEach(win => (win.positions || []).forEach(pos => {
       if (Number.isInteger(Number(pos.row)) && Number.isInteger(Number(pos.col))) {
@@ -104,7 +149,10 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
         : '<span class="be-symbol">'+escapeHtml(item[0])+'</span>';
       return '<span class="big-easy-cell be-reveal '+(wild?'be-wild ': '')+(scatter?'be-scatter ':'')+(winningCells.has(index)?'be-win':'')+'" style="--be-index:'+index+'">'+symbolMarkup+'<span class="be-label">'+escapeHtml(item[1])+'</span></span>';
     }).join("");
+    requestAnimationFrame(drawPaylines);
   }
+
+  window.addEventListener("resize", drawPaylines);
 
   function renderBonus(data) {
     const panel = $("bigEasyBonusPanel");
