@@ -54,7 +54,10 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
       const item = symbols[String(symbol)] || [String(symbol), ""];
       const wild = String(symbol) === "BIG";
       const scatter = String(symbol) === "🏮";
-      return '<span class="big-easy-cell '+(wild?'be-wild ': '')+(scatter?'be-scatter':'')+'"><span class="be-symbol">'+escapeHtml(item[0])+'</span><span class="be-label">'+escapeHtml(item[1])+'</span></span>';
+      const symbolMarkup = wild
+        ? '<span class="be-symbol"><span class="big-easy-logo-small">the</span><span class="big-easy-logo-big">BIG</span><span class="big-easy-logo-easy">easy</span></span>'
+        : '<span class="be-symbol">'+escapeHtml(item[0])+'</span>';
+      return '<span class="big-easy-cell '+(wild?'be-wild ': '')+(scatter?'be-scatter':'')+'">'+symbolMarkup+'<span class="be-label">'+escapeHtml(item[1])+'</span></span>';
     }).join("");
   }
 
