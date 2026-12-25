@@ -744,6 +744,8 @@ async function loadPlayerDashboard(){
     }
   }
   $("playerDraws").innerHTML=drawn.length?drawn.map(d=>'<span style="display:inline-flex;background:#16834b;color:white;border-radius:20px;padding:7px 10px;margin:3px;font-weight:700">'+bingoCall(d.draw_number)+'</span>').join(""):"Inga nummer dragna ännu.";
+  window.playerLatestDrawOrder=drawn.length?Number(drawn[drawn.length-1].draw_order):0;
+  subscribePlayerDraws(activeGame);
   // Visa brickor för spelet som pågår eller där försäljningen fortfarande är öppen. Dölj avslutade och stängda förberedda spel.
   const activeGameIds=new Set((data.games||[]).filter(g=>g.status==="running"||g.sales_open===true).map(g=>g.id));
   const cards=(data.cards||[]).filter(card=>activeGameIds.has(card.game_id));
@@ -776,7 +778,7 @@ $("playerCards").addEventListener("click",async e=>{
   catch(err){message($("playerActionMessage"),err.message,"error");mark.disabled=false;}
   return;
  }const b=e.target.closest("button[data-card-bingo]");if(!b)return;b.disabled=true;try{const d=await api("claim_bingo",{card_id:b.dataset.cardBingo,row_number:0,field_number:Number(b.dataset.field)});if(autoDrawTimer){clearInterval(autoDrawTimer);autoDrawTimer=null;autoDrawGameId="";}message($("playerActionMessage"),"Bingo anmäld! Dragningen är pausad. Beräknad pott: "+d.claim.payout_amount+" poäng. Väntar på ägarens kontroll.","success");b.textContent="BINGO ANMÄLT";}catch(err){message($("playerActionMessage"),err.message,"error");b.disabled=false;}});
-$("playerGameSelect").addEventListener("change",()=>{if(!playerDashboard)return;const g=$("playerGameSelect").value;renderPlayerPrizeRules(playerDashboard,g);const draws=(playerDashboard.draws||[]).filter(d=>d.game_id===g).sort((a,b)=>a.draw_order-b.draw_order);$("playerLastDraw").textContent=draws.length?draws[draws.length-1].draw_number:"—";$("playerDraws").innerHTML=draws.length?draws.map(d=>'<span style="display:inline-flex;background:#16834b;color:white;border-radius:20px;padding:7px 10px;margin:3px;font-weight:700">'+d.draw_number+'</span>').join(""):"Inga nummer dragna ännu.";const linkedTicketIds=new Set((playerDashboard.game_ticket_types||[]).filter(x=>x.game_id===g).map(x=>x.ticket_type_id));const tickets=(playerDashboard.ticket_types||[]).filter(t=>linkedTicketIds.has(t.id));$("playerTicketSelect").innerHTML=tickets.map(t=>'<option value="'+t.id+'">'+escapeHtml(t.name)+' · '+Number(t.price)+' poäng</option>').join("");$("playerTicketSelect").dataset.optionsKey=g+":"+tickets.map(t=>t.id+":"+t.name+":"+t.price).join("|");const game=(playerDashboard.games||[]).find(x=>x.id===g);$("buyCardButton").disabled=!game?.sales_open||!tickets.length;$("playerTicketSelect").disabled=!game?.sales_open||!tickets.length;});
+$("playerGameSelect").addEventListener("change",()=>{if(!playerDashboard)return;const g=$("playerGameSelect").value;window.playerLatestDrawOrder=0;subscribePlayerDraws(g);renderPlayerPrizeRules(playerDashboard,g);const draws=(playerDashboard.draws||[]).filter(d=>d.game_id===g).sort((a,b)=>a.draw_order-b.draw_order);$("playerLastDraw").textContent=draws.length?draws[draws.length-1].draw_number:"—";$("playerDraws").innerHTML=draws.length?draws.map(d=>'<span style="display:inline-flex;background:#16834b;color:white;border-radius:20px;padding:7px 10px;margin:3px;font-weight:700">'+d.draw_number+'</span>').join(""):"Inga nummer dragna ännu.";const linkedTicketIds=new Set((playerDashboard.game_ticket_types||[]).filter(x=>x.game_id===g).map(x=>x.ticket_type_id));const tickets=(playerDashboard.ticket_types||[]).filter(t=>linkedTicketIds.has(t.id));$("playerTicketSelect").innerHTML=tickets.map(t=>'<option value="'+t.id+'">'+escapeHtml(t.name)+' · '+Number(t.price)+' poäng</option>').join("");$("playerTicketSelect").dataset.optionsKey=g+":"+tickets.map(t=>t.id+":"+t.name+":"+t.price).join("|");const game=(playerDashboard.games||[]).find(x=>x.id===g);$("buyCardButton").disabled=!game?.sales_open||!tickets.length;$("playerTicketSelect").disabled=!game?.sales_open||!tickets.length;});
 let autoDrawTimer=null;
 let autoDrawBusy=false;
 let ownerSelectedTicketGameId="";
@@ -881,6 +883,36 @@ $("setFeaturedGameButton").onclick=async()=>{const game_id=$("gamePrioritySelect
 $("refreshGamesButton").onclick=loadOwnerGames;
 let playerRefreshBusy=false;
 let liveRefreshBusy=false;
+let playerDrawRealtimeChannel=null;
+let playerDrawRealtimeGameId="";
+function applyIncomingPlayerDraw(draw,gameId){
+ if(!draw||String(draw.game_id)!==String(gameId))return;
+ const order=Number(draw.draw_order||0);
+ const previous=Number(window.playerLatestDrawOrder||0);
+ if(order<=previous)return;
+ window.playerLatestDrawOrder=order;
+ $("playerLastDraw").textContent=bingoCall(draw.draw_number);
+ const pill='<span style="display:inline-flex;background:#16834b;color:white;border-radius:20px;padding:7px 10px;margin:3px;font-weight:700">'+bingoCall(draw.draw_number)+'</span>';
+ $("playerDraws").insertAdjacentHTML("beforeend",pill);
+ const automatic=playerDashboard?.player?.marking_preference==="automatic";
+ document.querySelectorAll('#playerCards button[data-mark-card][data-game-id="'+gameId+'"][data-number="'+draw.draw_number+'"]').forEach(btn=>{
+  btn.disabled=false;btn.style.background=automatic?"#16834b":"#245da5";
+ });
+ if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
+  const utterance=new SpeechSynthesisUtterance(bingoSpoken(draw.draw_number));
+  utterance.lang="sv-SE";utterance.rate=0.88;
+  window.speechSynthesis.cancel();window.speechSynthesis.speak(utterance);
+ }
+}
+function subscribePlayerDraws(gameId){
+ if(!playerSessionToken||!gameId||typeof supabase==="undefined")return;
+ if(playerDrawRealtimeGameId===gameId&&playerDrawRealtimeChannel)return;
+ if(playerDrawRealtimeChannel){supabase.removeChannel(playerDrawRealtimeChannel);playerDrawRealtimeChannel=null;}
+ playerDrawRealtimeGameId=gameId;
+ playerDrawRealtimeChannel=supabase.channel("bingo-draws:"+gameId)
+  .on("broadcast",{event:"new_draw"},({payload})=>applyIncomingPlayerDraw(payload?.draw,gameId))
+  .subscribe((status)=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Bingo realtime status:",status);});
+}
 async function refreshPlayerLive(){
  if(!playerSessionToken||liveRefreshBusy)return;
  const gameId=$("playerGameSelect").value;
@@ -889,17 +921,7 @@ async function refreshPlayerLive(){
  try{
   const d=await api("player_live_state",{game_id:gameId});
   const latest=d.latestDraw;
-  const previousOrder=Number(window.playerLatestDrawOrder||0);
-  if(latest&&Number(latest.draw_order)>previousOrder){
-   window.playerLatestDrawOrder=Number(latest.draw_order);
-   $("playerLastDraw").textContent=bingoCall(latest.draw_number);
-   const pill='<span style="display:inline-flex;background:#16834b;color:white;border-radius:20px;padding:7px 10px;margin:3px;font-weight:700">'+bingoCall(latest.draw_number)+'</span>';
-   $("playerDraws").insertAdjacentHTML("beforeend",pill);
-   const automatic=playerDashboard?.player?.marking_preference==="automatic";
-   document.querySelectorAll('#playerCards button[data-mark-card][data-game-id="'+gameId+'"][data-number="'+latest.draw_number+'"]').forEach(btn=>{
-    btn.disabled=false;btn.style.background=automatic?"#16834b":"#245da5";
-   });
-  }
+  if(latest)applyIncomingPlayerDraw({...latest,game_id:gameId},gameId);
   let notice=document.getElementById("playerBingoPauseNotice");
   if(notice)notice.style.display=d.game?.bingo_paused?"block":"none";
  }catch(e){}finally{liveRefreshBusy=false;}
