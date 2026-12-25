@@ -122,7 +122,9 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
       renderGrid(result.grid);
       const lineWins = Array.isArray(result.line_wins) ? result.line_wins : [];
       const totalWin = Number(result.payout || 0);
-      $("bigEasyStatus").innerHTML = "Vinst: " + totalWin +
+      const netWin = freeSpin ? totalWin : totalWin - bet;
+      $("bigEasyStatus").innerHTML = "Utbetalt: " + totalWin +
+        " poäng · Netto: " + (netWin > 0 ? "+" : "") + netWin +
         " poäng · Gratissnurr kvar: " + Number(result.free_spins_remaining || 0) +
         (lineWins.length
           ? '<div class="big-easy-win-details"><strong>' + lineWins.length +
