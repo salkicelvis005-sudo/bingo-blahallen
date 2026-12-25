@@ -1157,11 +1157,19 @@ async function playVideoPokerDouble(choice){
   const chosen=choice==="red"?"RÖTT":"SVART";
   $("videoPokerDoubleInfo").textContent="Du valde "+chosen+". Kortet blev "+suit+". "+(g.won?"Du vann! Ny vinst: "+g.current_win+" poäng.":"Du förlorade dubbleringen. Vinsten är 0 poäng.");
   const outcome=$("videoPokerDoubleOutcome");outcome.classList.remove("hidden");outcome.innerHTML="<strong>"+(g.won?"🎉 RÄTT FÄRG – DU DUBBLADE!":"❌ FEL FÄRG – VINSTEN FÖRLORAD")+"</strong><p style='margin:6px 0'>Du valde: <strong>"+chosen+"</strong></p><p style='margin:6px 0'>Kortet som drogs: <strong>"+suit+"</strong></p><p style='margin:6px 0'>"+(g.won?"Ny vinst: "+g.current_win+" poäng":"Vinst: 0 poäng")+"</p>";
-  if(g.won&&g.double_count<5){$("videoPokerDoublePanel").classList.remove("hidden");$("videoPokerDoubleInfo").textContent="Du kan försöka igen. Nuvarande vinst: "+g.current_win+" poäng.";}
-  else{$("videoPokerDoublePanel").classList.add("hidden");videoPokerDoubleSessionId=null;}
+  $("videoPokerDoublePanel").classList.remove("hidden");
+  if(g.won&&g.double_count<5){
+    videoPokerDoubleInfo.textContent="Du kan försöka igen. Nuvarande vinst: "+g.current_win+" poäng.";
+    buttons.forEach(b=>b.disabled=false);
+    $("videoPokerCollect").classList.remove("hidden");
+  }else{
+    buttons.forEach(b=>b.disabled=true);
+    videoPokerDoubleSessionId=null;
+    $("videoPokerDoubleInfo").textContent=g.won?"Du har nått gränsen för dubbleringar. Hämta vinsten till saldot.":"Dubbleringen förlorades. Resultatet visas här ovan.";
+    $("videoPokerCollect").classList.toggle("hidden",!g.won);
+  }
   message($("casinoMessage"),g.won?"Dubbleringen lyckades!":"Dubbleringen förlorades.","success");await loadCasinoHistory();
- }catch(e){message($("casinoMessage"),e.message,"error");}
- finally{buttons.forEach(b=>b.disabled=false);if(!videoPokerDoubleSessionId)$("videoPokerDoublePanel").classList.add("hidden");}
+ }catch(e){message($("casinoMessage"),e.message,"error");buttons.forEach(b=>b.disabled=false);}
 }
 $("videoPokerDoubleRed").disabled=false;$("videoPokerDoubleBlack").disabled=false;
 $("videoPokerDoubleRed").onclick=()=>{if(videoPokerDoubleSessionId)playVideoPokerDouble("red");else message($("casinoMessage"),"Dubbleringsrundan saknas. Starta en ny Video Poker-runda.","error");};
@@ -1310,7 +1318,7 @@ $("casinoPlayButton").onclick=async()=>{
         const d=await casinoApi("video_poker_draw",{session_id:videoPokerSessionId,holds:videoPokerHolds});const g=d.game;
         videoPokerDoubleSessionId=g.payout>0?videoPokerSessionId:null;videoPokerSessionId=null;videoPokerCards=g.cards||[];videoPokerHolds=[];$("playerBalance").textContent=Number(g.balance||0)+" poäng";renderVideoPoker();
         $("casinoResult").innerHTML='<h3>'+escapeHtml(g.hand)+'</h3><p>Vinst att välja: '+Number(g.payout)+' poäng ('+Number(g.multiplier)+'×)</p><p class="muted">Saldo före vinsthämtning: '+Number(g.balance)+' poäng</p>';
-        if(g.payout>0){$("videoPokerDoublePanel").classList.remove("hidden");$("videoPokerDoubleRed").disabled=false;$("videoPokerDoubleBlack").disabled=false;$("videoPokerCollect").disabled=false;$("videoPokerDoubleInfo").textContent="Du vann "+g.payout+" poäng! Vinsten är reserverad. Dubbla eller hämta den till saldot.";}else{$("videoPokerDoublePanel").classList.add("hidden");videoPokerDoubleSessionId=null;}message($("casinoMessage"),"Video Poker-rundan är klar.","success");await loadCasinoHistory();
+        if(g.payout>0){$("videoPokerDoublePanel").classList.remove("hidden");$("videoPokerDoubleOutcome").classList.add("hidden");$("videoPokerDoubleOutcome").textContent="";$("videoPokerDoubleRed").disabled=false;$("videoPokerDoubleBlack").disabled=false;$("videoPokerCollect").disabled=false;$("videoPokerCollect").classList.remove("hidden");$("videoPokerDoubleInfo").textContent="Du vann "+g.payout+" poäng! Vinsten är reserverad. Dubbla eller hämta den till saldot.";}else{$("videoPokerDoublePanel").classList.add("hidden");videoPokerDoubleSessionId=null;}message($("casinoMessage"),"Video Poker-rundan är klar.","success");await loadCasinoHistory();
       }return;
     }
     if(selectedCasinoGame==="blackjack"){
