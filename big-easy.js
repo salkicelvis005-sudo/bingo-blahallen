@@ -41,12 +41,12 @@ export function initBigEasy({ container, casinoApi, onBalance, escapeHtml, getBe
 
   function renderGrid(grid) {
     const symbols = {
-      "🎺": ["🎺", "JAZZTRUMPET"],
+      "🎺": ["🎺", "TRUMPET"],
       "🥃": ["🥃", "BOURBON"],
-      "🎷": ["🎷", "SAXOFON"],
+      "🎷": ["🎷", "SAX"],
       "🎹": ["🎹", "PIANO"],
-      "🌃": ["🌃", "BOURBON ST."],
-      "🏮": ["🏮", "BONUSLJUS"],
+      "🌃": ["🌃", "GATAN"],
+      "🏮": ["🏮", "BONUS"],
       "🎼": ["🎼", "JAZZMUSIK"],
       "BIG": ["the BIG easy", "WILD · BONUS"]
     };
